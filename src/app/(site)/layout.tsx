@@ -1,0 +1,72 @@
+import type { Metadata, Viewport } from 'next'
+import { Figtree, Newsreader } from 'next/font/google'
+import { HeaderClient, type HeaderNavItem } from '@/components/client/HeaderClient'
+import { ToTop } from '@/components/client/ToTop'
+import { Footer } from '@/components/Footer'
+import { JsonLd, organizationLd } from '@/components/JsonLd'
+import { Sprite } from '@/components/Sprite'
+import { getSettings } from '@/sanity/lib/data'
+import { imageDimensions, urlFor } from '@/sanity/lib/image'
+import type { SanityImage } from '@/sanity/types'
+import { SITE_URL } from '@/lib/site'
+import '@/styles/globals.css'
+
+const figtree = Figtree({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-figtree', display: 'swap' })
+// Variable font with the optical-size axis, as the static site loaded it (glyph widths depend on opsz).
+const newsreader = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--font-newsreader', display: 'swap' })
+
+export const revalidate = 60
+
+export const viewport: Viewport = { themeColor: '#001331' }
+
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings()
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: s.defaultSeo?.title || s.title || 'Refocus', template: s.titleTemplate || `%s | ${s.title}` },
+    description: s.defaultSeo?.description,
+    // The site must stay out of search engines until launch. This is code, not a CMS toggle,
+    // so an editor cannot switch it off by accident. vercel.json adds the X-Robots-Tag header too.
+    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+    openGraph: { siteName: s.title, locale: 'en_GB', type: 'website' },
+  }
+}
+
+const logoProps = (img?: SanityImage) => {
+  if (!img?.asset) return undefined
+  const { width, height } = imageDimensions(img)
+  return { src: urlFor(img).width(400).url(), w: 400, h: Math.round((height / width) * 400) }
+}
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const s = await getSettings()
+  const nav: HeaderNavItem[] = (s.mainNav ?? []).map((n) => ({
+    key: n._key,
+    link: { label: n.link?.label, href: n.link?.href },
+    overview: n.overviewLink?.href ? { label: n.overviewLink.label, href: n.overviewLink.href } : undefined,
+    groups: (n.groups ?? []).map((g) => ({ key: g._key, heading: g.heading, links: (g.links ?? []).map((l) => ({ key: l._key, label: l.label, href: l.href })) })),
+  }))
+  return (
+    <html lang="en-GB" className={`js ${figtree.variable} ${newsreader.variable}`}>
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <Sprite />
+        <HeaderClient
+          siteName={s.title ?? ''}
+          logo={logoProps(s.logo)}
+          logoLight={logoProps(s.logoLight)}
+          nav={nav}
+          phone={s.phone}
+          phoneLabel={s.phoneLabel}
+          cta={s.headerCta?.link ? { label: s.headerCta.link.label, href: s.headerCta.link.href } : undefined}
+        />
+        <main id="main">{children}</main>
+        <Footer settings={s} />
+        <ToTop />
+        <JsonLd data={organizationLd(s)} />
+      </body>
+    </html>
+  )
+}

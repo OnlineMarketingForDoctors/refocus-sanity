@@ -1,0 +1,189 @@
+import { defineArrayMember, defineField, defineType } from 'sanity'
+
+/** Icon names available in the site's SVG sprite. */
+export const ICONS = [
+  'i-shield', 'i-brain', 'i-people', 'i-person', 'i-doc', 'i-layers', 'i-path', 'i-puzzle', 'i-book', 'i-leaf', 'i-wave',
+  'i-home', 'i-compass', 'i-pill', 'i-venus', 'i-peak', 'i-heart', 'i-flask', 'i-lifespan', 'i-infinity', 'i-clock',
+  'i-sun', 'i-drop', 'i-spark', 'i-calendar', 'i-gift', 'i-phone', 'i-mail', 'i-pin', 'i-check', 'i-star', 'i-cart', 'i-whatsapp',
+].map((v) => ({ title: v.replace('i-', ''), value: v }))
+
+export const ROUTABLE = [{ type: 'page' }, { type: 'hub' }, { type: 'service' }, { type: 'post' }]
+
+export const link = defineType({
+  name: 'link',
+  title: 'Link',
+  type: 'object',
+  fields: [
+    defineField({ name: 'label', type: 'string' }),
+    defineField({
+      name: 'kind', title: 'Link type', type: 'string', initialValue: 'internal',
+      options: { list: ['internal', 'external', 'tel', 'mailto', 'anchor'], layout: 'radio', direction: 'horizontal' },
+    }),
+    defineField({ name: 'internal', type: 'reference', to: ROUTABLE, hidden: ({ parent }) => parent?.kind !== 'internal' }),
+    defineField({ name: 'anchor', title: 'Jump to section (optional)', type: 'string', description: 'Anchor ID on the linked page, without #', hidden: ({ parent }) => parent?.kind !== 'internal' }),
+    defineField({ name: 'href', title: 'URL / number / email / #anchor', type: 'string', hidden: ({ parent }) => parent?.kind === 'internal' }),
+    defineField({ name: 'openInNewTab', type: 'boolean', initialValue: false }),
+  ],
+  preview: { select: { title: 'label', subtitle: 'href', ref: 'internal.slug.current' }, prepare: ({ title, subtitle, ref }) => ({ title, subtitle: ref ? `/${ref}/` : subtitle }) },
+})
+
+export const cta = defineType({
+  name: 'cta',
+  title: 'Button',
+  type: 'object',
+  fields: [
+    defineField({ name: 'link', type: 'link' }),
+    defineField({ name: 'style', type: 'string', initialValue: 'primary', options: { list: ['primary', 'ghost', 'text'], layout: 'radio', direction: 'horizontal' } }),
+    defineField({ name: 'size', type: 'string', initialValue: 'default', options: { list: ['default', 'large'], layout: 'radio', direction: 'horizontal' } }),
+  ],
+  preview: { select: { title: 'link.label', subtitle: 'style' } },
+})
+
+export const imageWithAlt = defineType({
+  name: 'imageWithAlt',
+  title: 'Image',
+  type: 'image',
+  options: { hotspot: true },
+  fields: [
+    defineField({ name: 'alt', title: 'Alternative text', type: 'string', description: 'Describe the image for screen readers. Leave empty only for purely decorative images.' }),
+    defineField({ name: 'caption', type: 'string' }),
+  ],
+})
+
+export const seo = defineType({
+  name: 'seo',
+  title: 'SEO',
+  type: 'object',
+  options: { collapsible: true, collapsed: true },
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.max(70).warning('Keep under 60–70 characters') }),
+    defineField({ name: 'description', type: 'text', rows: 3, validation: (r) => r.max(170).warning('Keep under 160 characters') }),
+    defineField({ name: 'ogImage', title: 'Social share image', type: 'image' }),
+    defineField({ name: 'noIndex', title: 'Hide this page from search engines', type: 'boolean', initialValue: false, description: 'The whole site is no-indexed until launch regardless of this setting.' }),
+    defineField({ name: 'canonical', type: 'url' }),
+  ],
+})
+
+export const navItem = defineType({
+  name: 'navItem',
+  title: 'Menu item',
+  type: 'object',
+  fields: [
+    defineField({ name: 'link', type: 'link', validation: (r) => r.required() }),
+    defineField({
+      name: 'groups', title: 'Dropdown groups', type: 'array',
+      of: [defineArrayMember({
+        type: 'object', name: 'navGroup',
+        fields: [
+          defineField({ name: 'heading', type: 'string' }),
+          defineField({ name: 'links', type: 'array', of: [defineArrayMember({ type: 'link' })] }),
+        ],
+        preview: { select: { title: 'heading', links: 'links' }, prepare: ({ title, links }) => ({ title: title || 'Group', subtitle: `${links?.length || 0} links` }) },
+      })],
+    }),
+    defineField({ name: 'overviewLink', title: 'Dropdown footer link', type: 'link' }),
+  ],
+  preview: { select: { title: 'link.label', groups: 'groups' }, prepare: ({ title, groups }) => ({ title, subtitle: groups?.length ? 'Dropdown' : 'Link' }) },
+})
+
+const linkAnnotation = defineArrayMember({ type: 'link', name: 'link', title: 'Link' })
+export const DECORATORS = [{ title: 'Strong', value: 'strong' }, { title: 'Emphasis', value: 'em' }, { title: 'Small', value: 'small' }]
+
+/** Paragraph styles and list styles shared by every section body. Each maps to a class in the site CSS. */
+export const BLOCK_STYLES = [
+  { title: 'Normal', value: 'normal' }, { title: 'Lead paragraph', value: 'lead' }, { title: 'H3', value: 'h3' }, { title: 'H4', value: 'h4' },
+  { title: 'Note', value: 'note' }, { title: 'Small print', value: 'small' }, { title: 'Statement (large)', value: 'statement' },
+  { title: 'Pull quote', value: 'pull' }, { title: 'Highlighted paragraph', value: 'extra' }, { title: 'Sub-heading (H3, spaced)', value: 'subhead' },
+  { title: 'Kicker', value: 'kicker' }, { title: 'H2', value: 'h2' },
+]
+export const LIST_STYLES = [
+  { title: 'Bullet', value: 'bullet' }, { title: 'Numbered', value: 'number' }, { title: 'Ticks', value: 'check' },
+  { title: 'Ticks (solid)', value: 'tick' }, { title: 'Crosses', value: 'cross' }, { title: 'Chips', value: 'chips' },
+  { title: 'Chips (large)', value: 'chipsLg' }, { title: 'Card list', value: 'cards' }, { title: 'Condition list', value: 'cond' },
+  { title: 'Term list', value: 'terms' },
+]
+
+/** Portable Text for card, box and step bodies. */
+export const richText = defineType({
+  name: 'richText',
+  title: 'Rich text',
+  type: 'array',
+  of: [
+    defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation] } }),
+    defineArrayMember({ type: 'imageWithAlt' }),
+    defineArrayMember({ type: 'textLink' }),
+    defineArrayMember({ type: 'buttons' }),
+  ],
+})
+
+/** Portable Text for blog posts: adds H2 (drives the table of contents) and article blocks. */
+export const postBody = defineType({
+  name: 'postBody',
+  title: 'Article body',
+  type: 'array',
+  of: [
+    defineArrayMember({
+      type: 'block',
+      styles: [{ title: 'Normal', value: 'normal' }, { title: 'Lead paragraph', value: 'lead' }, { title: 'H2', value: 'h2' }, { title: 'H3', value: 'h3' }, { title: 'Quote', value: 'blockquote' }],
+      lists: [{ title: 'Bullet', value: 'bullet' }, { title: 'Ticks', value: 'check' }, { title: 'Numbered', value: 'number' }],
+      marks: { annotations: [linkAnnotation] },
+    }),
+    defineArrayMember({ type: 'imageWithAlt', title: 'Figure' }),
+    defineArrayMember({
+      type: 'object', name: 'callout', title: 'Callout',
+      fields: [
+        defineField({ name: 'tone', type: 'string', initialValue: 'info', options: { list: ['info', 'warning'] } }),
+        defineField({ name: 'label', type: 'string' }),
+        defineField({ name: 'body', type: 'richText' }),
+      ],
+      preview: { select: { title: 'label' }, prepare: ({ title }) => ({ title: `Callout: ${title || ''}` }) },
+    }),
+    defineArrayMember({
+      type: 'object', name: 'keyTakeaways', title: 'Key takeaways',
+      fields: [defineField({ name: 'label', type: 'string', initialValue: 'In short' }), defineField({ name: 'items', type: 'array', of: [{ type: 'text', rows: 2 }] })],
+      preview: { prepare: () => ({ title: 'Key takeaways' }) },
+    }),
+    defineArrayMember({
+      type: 'object', name: 'inlineCards', title: 'Cards',
+      fields: [
+        defineField({ name: 'columns', type: 'number', initialValue: 2, options: { list: [2, 3] } }),
+        defineField({ name: 'cards', type: 'array', of: [defineArrayMember({ type: 'object', name: 'inlineCard', fields: [
+          defineField({ name: 'icon', type: 'string', options: { list: ICONS } }),
+          defineField({ name: 'title', type: 'string' }),
+          defineField({ name: 'body', type: 'richText' }),
+        ] })] }),
+      ],
+      preview: { select: { cards: 'cards' }, prepare: ({ cards }) => ({ title: `Cards (${cards?.length || 0})` }) },
+    }),
+    defineArrayMember({
+      type: 'object', name: 'ctaBox', title: 'Call-to-action box',
+      fields: [
+        defineField({ name: 'eyebrow', type: 'string' }), defineField({ name: 'title', type: 'string' }),
+        defineField({ name: 'body', type: 'text', rows: 3 }), defineField({ name: 'ctas', type: 'array', of: [{ type: 'cta' }] }),
+      ],
+      preview: { select: { title: 'title' }, prepare: ({ title }) => ({ title: `CTA: ${title || ''}` }) },
+    }),
+    defineArrayMember({
+      type: 'object', name: 'pullQuote', title: 'Pull quote',
+      fields: [defineField({ name: 'text', type: 'text', rows: 3 })],
+      preview: { select: { title: 'text' } },
+    }),
+  ],
+})
+
+/** Fields shared by every page-builder section. */
+export const sectionBaseFields = [
+  defineField({ name: 'eyebrow', title: 'Eyebrow (kicker)', type: 'string', group: 'content' }),
+  defineField({ name: 'heading', type: 'string', group: 'content' }),
+  defineField({ name: 'headingLevel', type: 'string', initialValue: 'h2', options: { list: ['h2', 'h3'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
+  defineField({ name: 'lede', type: 'text', rows: 3, group: 'content' }),
+  defineField({ name: 'anchorId', title: 'Anchor ID', type: 'string', description: 'For in-page links, e.g. "start" makes /page/#start jump here.', group: 'design' }),
+  defineField({ name: 'theme', type: 'string', initialValue: 'light', options: { list: ['light', 'wash', 'navy', 'blush'] }, group: 'design' }),
+  defineField({ name: 'decoration', type: 'string', initialValue: 'none', options: { list: ['none', 'waves-left', 'waves-right', 'waves-corner'] }, group: 'design' }),
+  defineField({ name: 'align', type: 'string', initialValue: 'left', options: { list: ['left', 'center'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
+  defineField({ name: 'decorationTop', title: 'Decoration offset from top', type: 'string', initialValue: '60px', group: 'design', hidden: ({ parent }) => !parent?.decoration || parent.decoration === 'none' }),
+  defineField({ name: 'layoutClass', title: 'Layout style', type: 'string', group: 'design', description: 'CSS hook that picks the section layout (e.g. "dx-signs"). Change only if you know the effect.' }),
+]
+export const sectionGroups = [{ name: 'content', title: 'Content', default: true }, { name: 'design', title: 'Design' }]
+
+export const objectTypes = [link, cta, imageWithAlt, seo, navItem, richText, postBody]

@@ -1,0 +1,45 @@
+# refocus-sanity
+
+Next.js (App Router, RSC) + Sanity + Tailwind rebuild of the Refocus site (static original: `OnlineMarketingForDoctors/refocus-hub`). The Sanity Studio is embedded at `/studio`.
+
+## Search indexing: this site must stay no-indexed
+
+Until the owner explicitly says the site is ready to launch:
+
+- The root layout (`src/app/(site)/layout.tsx`) sets `robots: { index: false, follow: false }` for every page, and the Studio layout carries the same meta tag. This lives in code, never in a CMS toggle.
+- `vercel.json` and `next.config.ts` both send `X-Robots-Tag: noindex, nofollow` on every path. Keep both; merge new `vercel.json` settings into the existing file.
+- Do not add a `robots.txt` that disallows crawling, an XML sitemap, or a search-console submission.
+- At launch, remove the metadata robots setting and both headers together.
+
+## Publishing
+
+Push every change straight to `main`.
+
+## Sanity rules
+
+- Sanity is the single source of truth. Never keep a copy of content in code as a fallback.
+- The read client (`src/sanity/lib/client.ts`) uses `SANITY_API_READ_TOKEN`, `useCdn: false` and `perspective: 'published'`. The build fails if the token is missing; keep it that way.
+- All media goes through Sanity's image CDN and `next/image` (custom loader in `src/sanity/lib/imageLoader.ts`). Never set `images.unoptimized`. Only the decorative wave SVGs in `public/img/` are design-system assets.
+- JSON-LD is generated from content in `src/components/JsonLd.tsx`: Organization/MedicalClinic on every page, WebSite on the home page, BreadcrumbList on inner pages, FAQPage wherever an `accordionSection` opts in, MedicalWebPage + procedure on services, BlogPosting on posts. `AggregateRating` is emitted only when `siteSettings.rating.emitSchema` is switched on.
+- Every page is prerendered (`generateStaticParams`) with ISR (`revalidate = 60`). `/api/revalidate` takes Sanity's webhook and revalidates by tag.
+- Client components stay at the leaves (`src/components/client/`).
+
+## Routing
+
+One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub | service | post`. A document's URL is `/{parent.slug}/{slug}/`, or `/{slug}/` without a parent; `hub` on a service is its category and does not change the URL. The home page is the `page` with slug `home`. Keep `PATH` in `src/sanity/lib/queries.ts` and `isPathUnique` in `src/sanity/schemaTypes/documents.ts` in sync.
+
+## Content model
+
+Pages are built from `sections`. The generic "Content" section (`richTextSection`) has a `body` of type `flow`: Portable Text plus design-system blocks (`split`, `cards`, `box`, `steps`, `timeline`, `contrast`, `team`, `priceBox`, `collage`, `buttons`, `textLink`, `group`). Paragraph and list styles map to the static site's CSS classes (see `src/components/RichText.tsx`). Shared documents: `person`, `testimonial`, `priceItem`, `priceGroup`, `category`, `promo`, `redirect`, plus the `siteSettings` singleton.
+
+## Styles
+
+Phase 1 (current): the static site's `styles.css`, `pages.css` and `about.css` are ported verbatim into `src/styles/legacy/` and loaded in a `legacy` cascade layer below Tailwind's utilities. Tailwind's preflight is not loaded. Components reproduce the static markup and class names, so visual parity holds. Phase 2 refactors to Tailwind section by section; don't restyle and replatform at once.
+
+## Migration
+
+`migration/migrate.py` imports the built static pages (`--site ../refocus-hub`) with BeautifulSoup: it uploads images to Sanity and writes documents with deterministic ids (`service-<slug>`, `hub-<slug>`, `page-<slug>`, `person-<key>`, `price-<service>-<n>`). Steps: `stubs,settings,people,reviews,services`. Route stubs are created only if missing. It needs a Sanity write token (`SANITY_WRITE_TOKEN`, or a proxy that injects one). After a schema change, run `npx sanity schema validate` and `npx sanity documents validate`.
+
+## Local development
+
+Copy `.env.example` to `.env.local` and fill in the tokens. Behind an HTTPS proxy, Node's fetch needs `NODE_USE_ENV_PROXY=1`.

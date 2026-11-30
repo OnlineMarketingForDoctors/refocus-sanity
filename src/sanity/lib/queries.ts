@@ -1,0 +1,136 @@
+import { defineQuery } from 'next-sanity'
+
+/** Computed public path of a routed document. Keep in sync with lib/paths.ts. */
+export const PATH = `select(
+  _type == "page" && slug.current == "home" => "/",
+  defined(parent) => "/" + parent->slug.current + "/" + slug.current + "/",
+  "/" + slug.current + "/"
+)`
+
+const LINK = `{
+  ...,
+  "href": select(
+    kind == "internal" => internal->{ "p": ${PATH} }.p + coalesce("#" + anchor, ""),
+    href
+  )
+}`
+
+const CTA = `{ ..., link${LINK} }`
+
+const IMAGE = `{ ..., asset->{ _id, url, metadata { lqip, dimensions } } }`
+
+const RICH = `[]{ ..., markDefs[]{ ..., _type == "link" => ${LINK} }, _type == "imageWithAlt" => ${IMAGE}, _type == "textLink" => { ..., link${LINK} }, _type == "buttons" => { ..., ctas[]${CTA} } }`
+
+const LITE = RICH
+
+/** One member of a section body (flow). */
+const FLOW_MEMBER = `
+  ...,
+  markDefs[]{ ..., _type == "link" => ${LINK} },
+  _type == "imageWithAlt" => ${IMAGE},
+  _type == "collage" => { main${IMAGE}, satellite${IMAGE} },
+  _type == "textLink" => { ..., link${LINK} },
+  _type == "buttons" => { ..., ctas[]${CTA} },
+  _type == "box" => { ..., body${LITE} },
+  _type == "cards" => { ..., items[]{ ..., image${IMAGE}, body${LITE} } },
+  _type == "steps" => { ..., image${IMAGE}, items[]{ ..., body${LITE} } },
+  _type == "timeline" => { ..., items[]{ ..., body${LITE} } },
+  _type == "team" => { people[]->{ _id, name, role, credentials, "slug": slug.current, photo${IMAGE} } },
+  _type == "priceBox" => { ..., items[]->{ _id, name, price, priceText, wasPrice, note }, ctas[]${CTA} }
+`
+const FLOW = `[]{ ${FLOW_MEMBER}, _type == "split" => { ..., media[]{ ${FLOW_MEMBER} }, copy[]{ ${FLOW_MEMBER} } }, _type == "group" => { ..., body[]{ ${FLOW_MEMBER} } } }`
+
+const CARD_DOC = `{ _id, _type, title, shortTitle, summary, icon, "path": ${PATH}, cardImage${IMAGE} }`
+
+const PERSON = `{ _id, name, role, credentials, shortBio, bio${RICH}, team, tags, photo${IMAGE}, sameAs }`
+
+const PRICE = `{ _id, name, price, priceText, wasPrice, note, includes }`
+
+/** Expand every reference and link inside the page-builder sections. */
+export const SECTIONS = `sections[]{
+  ...,
+  ctas[]${CTA},
+  image${IMAGE},
+  media[]${IMAGE},
+  images[]${IMAGE},
+  poster${IMAGE},
+  _type == "richTextSection" => { body${FLOW}, headBody${RICH} },
+  _type != "richTextSection" => { body${RICH} },
+  footer${RICH},
+  note${RICH},
+  sideContent${RICH},
+  video{ asset->{ url } },
+  videoMobile{ asset->{ url } },
+  overlayCard{ ..., image${IMAGE}, link${LINK} },
+  cards[]{ ..., image${IMAGE}, body${RICH}, link${LINK} },
+  items[]{
+    ...,
+    _type == "reference" => @->${PRICE},
+    _type == "faqItem" => { ..., answer${RICH} }
+  },
+  steps[]{ ..., body${RICH} },
+  tabs[]{ ..., image${IMAGE}, body${RICH}, link${LINK} },
+  products[]{ ..., views[]${IMAGE}, body${RICH}, ctas[]${CTA} },
+  groups[]{
+    ...,
+    _type == "reference" => @->{ _id, title, anchorId, intro, items[]->${PRICE} },
+    _type == "serviceGroup" => { ..., services[]->${CARD_DOC} }
+  },
+  important{ ..., body${RICH} },
+  aside{ ..., body${RICH} },
+  offerBanner{ ..., text${RICH} },
+  people[]->${PERSON},
+  testimonials[]->,
+  posts[]->{ _id, title, excerpt, publishedAt, "path": ${PATH}, coverImage${IMAGE} },
+  category->{ _id, title }
+}`
+
+export const SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
+  ...,
+  logo${IMAGE},
+  logoLight${IMAGE},
+  headerCta${CTA},
+  mainNav[]{ ..., link${LINK}, overviewLink${LINK}, groups[]{ ..., links[]${LINK} } },
+  footerColumns[]{ ..., links[]${LINK} },
+  legalLinks[]${LINK},
+  disclaimer${RICH},
+  poweredBy{ ..., logo${IMAGE} },
+  regulators[]{ ..., logo${IMAGE} },
+  regulatorStrip${IMAGE}
+}`)
+
+/** All routed paths, for generateStaticParams. */
+export const PATHS_QUERY = defineQuery(`*[_type in ["page", "hub", "service", "post"] && defined(slug.current)]{ "path": ${PATH} }`)
+
+/** Resolve a path to a document. Parent slug is "" for top-level URLs. */
+export const DOC_BY_PATH_QUERY = defineQuery(`*[
+  _type in ["page", "hub", "service", "post"] &&
+  slug.current == $slug &&
+  coalesce(parent->slug.current, "") == $parent
+][0]{
+  _id, _type, _updatedAt, title, shortTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
+  "path": ${PATH},
+  seo{ ..., ogImage${IMAGE} },
+  parent->{ title, shortTitle, "path": ${PATH} },
+  hub->{ title, shortTitle, "path": ${PATH} },
+  fromPrice->${PRICE},
+  cardImage${IMAGE},
+  _type == "post" => {
+    excerpt, publishedAt, updatedAt,
+    coverImage${IMAGE},
+    author->${PERSON},
+    reviewer->${PERSON},
+    categories[]->{ title, "slug": slug.current },
+    body[]{ ..., markDefs[]{ ..., _type == "link" => ${LINK} }, _type == "figure" => ${IMAGE}, _type == "ctaBox" => { ..., cta${CTA} }, _type == "inlineCards" => { ..., cards[]{ ..., link${LINK} } } },
+    related[]->${CARD_DOC}
+  },
+  ${SECTIONS}
+}`)
+
+export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial"] | order(order asc, _createdAt asc){ _id, author, quote, rating, source, date, tags }`)
+
+export const TEAM_QUERY = defineQuery(`*[_type == "person"] | order(order asc){ ..., photo${IMAGE}, bio${RICH} }`)
+
+export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
+  _id, title, excerpt, publishedAt, "path": ${PATH}, coverImage${IMAGE}, categories[]->{ title, "slug": slug.current }
+}`)

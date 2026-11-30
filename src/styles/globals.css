@@ -1,0 +1,28 @@
+/*
+ * Phase 1: the static site's CSS is ported verbatim (src/styles/legacy) for visual parity.
+ * It sits in its own cascade layer below Tailwind's utilities, so utilities can override it
+ * during the phase 2 refactor. Tailwind's preflight (base reset) is deliberately not loaded:
+ * the legacy CSS carries its own reset and preflight would change spacing and typography.
+ */
+@layer theme, base, legacy, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import './legacy/styles.css' layer(legacy);
+@import './legacy/pages.css' layer(legacy);
+@import './legacy/about.css' layer(legacy);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../';
+
+@theme {
+  --color-navy: #001331;
+  --font-serif: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer legacy {
+  :root {
+    --serif: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+    --sans: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+}

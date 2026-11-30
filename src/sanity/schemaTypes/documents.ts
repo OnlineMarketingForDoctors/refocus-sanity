@@ -1,0 +1,309 @@
+import { defineArrayMember, defineField, defineType, type SlugValidationContext } from 'sanity'
+import { sectionsField } from './sections'
+
+const ROUTED = ['page', 'hub', 'service', 'post']
+
+/**
+ * The public URL is /{parent.slug}/{slug}/ (or /{slug}/ with no parent), so two documents can
+ * share a slug under different parents. This checks the computed path is unique across routed types.
+ */
+async function isPathUnique(slug: string, context: SlugValidationContext) {
+  const { document, getClient } = context
+  if (!document) return true
+  const client = getClient({ apiVersion: '2025-01-01' })
+  const id = document._id.replace(/^drafts\./, '')
+  const parentRef = (document as { parent?: { _ref?: string } }).parent?._ref ?? null
+  const count = await client.fetch<number>(
+    `count(*[_type in $types && slug.current == $slug && !(_id in [$id, $draft]) && coalesce(parent._ref, "") == $parent])`,
+    { types: ROUTED, slug, id, draft: `drafts.${id}`, parent: parentRef ?? '' },
+  )
+  return count === 0
+}
+
+const slugField = defineField({
+  name: 'slug',
+  type: 'slug',
+  group: 'settings',
+  description: 'Last part of the URL. Use "home" for the homepage.',
+  options: { source: 'title', maxLength: 96, isUnique: isPathUnique },
+  validation: (r) => r.required(),
+})
+
+const parentField = defineField({
+  name: 'parent',
+  title: 'Parent page (URL)',
+  type: 'reference',
+  group: 'settings',
+  description: 'Sets the URL only: /parent-slug/this-slug/. Leave empty for a top-level URL.',
+  to: [{ type: 'page' }, { type: 'hub' }],
+  options: { filter: '!defined(parent)' },
+})
+
+const seoField = defineField({ name: 'seo', title: 'SEO', type: 'seo', group: 'seo' })
+const groups = [
+  { name: 'content', title: 'Content', default: true },
+  { name: 'settings', title: 'URL & menu' },
+  { name: 'seo', title: 'SEO' },
+]
+const routedPreview = {
+  select: { title: 'title', slug: 'slug.current', parent: 'parent.slug.current' },
+  prepare: ({ title, slug, parent }: { title?: string; slug?: string; parent?: string }) => ({
+    title,
+    subtitle: slug === 'home' ? '/' : `/${parent ? `${parent}/` : ''}${slug ?? ''}/`,
+  }),
+}
+
+export const siteSettings = defineType({
+  name: 'siteSettings',
+  title: 'Site settings',
+  type: 'document',
+  groups: [
+    { name: 'brand', title: 'Brand & contact', default: true },
+    { name: 'nav', title: 'Menu' },
+    { name: 'footer', title: 'Footer' },
+    { name: 'trust', title: 'Ratings & regulators' },
+    { name: 'seo', title: 'SEO defaults' },
+  ],
+  fields: [
+    defineField({ name: 'title', title: 'Site name', type: 'string', group: 'brand', validation: (r) => r.required() }),
+    defineField({ name: 'legalName', type: 'string', group: 'brand' }),
+    defineField({ name: 'logo', type: 'imageWithAlt', group: 'brand' }),
+    defineField({ name: 'logoLight', title: 'Logo (light, for dark backgrounds)', type: 'imageWithAlt', group: 'brand' }),
+    defineField({ name: 'phone', type: 'string', group: 'brand' }),
+    defineField({ name: 'phoneLabel', title: 'Label above phone', type: 'string', initialValue: 'Call us now', group: 'brand' }),
+    defineField({ name: 'email', type: 'string', group: 'brand' }),
+    defineField({ name: 'address', type: 'object', group: 'brand', fields: [
+      defineField({ name: 'street', type: 'string' }), defineField({ name: 'locality', type: 'string' }),
+      defineField({ name: 'region', type: 'string' }), defineField({ name: 'postcode', type: 'string' }),
+      defineField({ name: 'country', type: 'string', initialValue: 'GB' }),
+    ] }),
+    defineField({ name: 'geo', type: 'geopoint', group: 'brand' }),
+    defineField({ name: 'openingHoursText', title: 'Opening hours (as shown)', type: 'array', group: 'brand', of: [{ type: 'string' }], description: 'One line each, e.g. "Monday to Friday, 9am to 6pm"' }),
+    defineField({ name: 'openingHours', title: 'Opening hours (structured data)', type: 'array', group: 'brand', of: [{ type: 'string' }], description: 'schema.org format, e.g. "Mo-Fr 09:00-18:00"' }),
+    defineField({ name: 'mapEmbedUrl', title: 'Google Maps embed URL', type: 'url', group: 'brand' }),
+    defineField({ name: 'mapLink', title: 'Google Business Profile link', type: 'url', group: 'brand' }),
+    defineField({ name: 'social', type: 'array', group: 'brand', of: [defineArrayMember({ type: 'object', name: 'socialLink', fields: [
+      defineField({ name: 'network', type: 'string', options: { list: ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'tiktok'] } }),
+      defineField({ name: 'url', type: 'url' }),
+    ], preview: { select: { title: 'network', subtitle: 'url' } } })] }),
+    defineField({ name: 'headerCta', title: 'Header button', type: 'cta', group: 'nav' }),
+    defineField({ name: 'mainNav', title: 'Main menu', type: 'array', group: 'nav', of: [{ type: 'navItem' }] }),
+    defineField({ name: 'footerColumns', type: 'array', group: 'footer', of: [defineArrayMember({ type: 'object', name: 'footerColumn', fields: [
+      defineField({ name: 'heading', type: 'string' }), defineField({ name: 'links', type: 'array', of: [{ type: 'link' }] }),
+    ], preview: { select: { title: 'heading' } } })] }),
+    defineField({ name: 'footerBlurb', type: 'text', rows: 3, group: 'footer' }),
+    defineField({ name: 'legalLinks', type: 'array', group: 'footer', of: [{ type: 'link' }] }),
+    defineField({ name: 'disclaimer', title: 'Medical disclaimer', type: 'richText', group: 'footer' }),
+    defineField({ name: 'copyright', type: 'string', group: 'footer', description: '"{year}" is replaced with the current year.' }),
+    defineField({ name: 'poweredBy', type: 'object', group: 'footer', fields: [
+      defineField({ name: 'label', type: 'string' }), defineField({ name: 'url', type: 'url' }), defineField({ name: 'logo', type: 'imageWithAlt' }),
+    ] }),
+    defineField({ name: 'rating', type: 'object', group: 'trust', fields: [
+      defineField({ name: 'value', type: 'number' }), defineField({ name: 'count', type: 'number' }),
+      defineField({ name: 'source', type: 'string', initialValue: 'Google' }), defineField({ name: 'url', type: 'url' }),
+      defineField({ name: 'emitSchema', title: 'Add AggregateRating to structured data', type: 'boolean', initialValue: false,
+        description: 'Only switch on once the client confirms the rating can be marked up.' }),
+    ] }),
+    defineField({ name: 'regulatorStrip', title: 'Regulator logos (single strip image)', type: 'imageWithAlt', group: 'trust' }),
+    defineField({ name: 'regulators', type: 'array', group: 'trust', of: [defineArrayMember({ type: 'object', name: 'regulator', fields: [
+      defineField({ name: 'name', type: 'string' }), defineField({ name: 'logo', type: 'imageWithAlt' }), defineField({ name: 'url', type: 'url' }),
+    ], preview: { select: { title: 'name', media: 'logo' } } })] }),
+    defineField({ name: 'defaultSeo', type: 'seo', group: 'seo' }),
+    defineField({ name: 'titleTemplate', type: 'string', group: 'seo', initialValue: '%s | Refocus' }),
+  ],
+  preview: { prepare: () => ({ title: 'Site settings' }) },
+})
+
+export const page = defineType({
+  name: 'page',
+  title: 'Page',
+  type: 'document',
+  groups,
+  fields: [
+    defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
+    slugField,
+    parentField,
+    defineField({ name: 'hub', title: 'Category (hub)', type: 'reference', to: [{ type: 'hub' }], group: 'settings', description: 'Used for breadcrumbs and related links. Independent of the URL.' }),
+    defineField({ name: 'template', type: 'string', group: 'settings', initialValue: 'standard', options: { list: ['home', 'standard', 'prices', 'contact', 'about', 'blogIndex', 'landing'] } }),
+    defineField({ name: 'hideBreadcrumbs', type: 'boolean', group: 'settings' }),
+    sectionsField,
+    seoField,
+  ],
+  preview: routedPreview,
+})
+
+export const hub = defineType({
+  name: 'hub',
+  title: 'Hub',
+  type: 'document',
+  groups,
+  fields: [
+    defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
+    defineField({ name: 'shortTitle', title: 'Short name (menu, breadcrumbs)', type: 'string', group: 'content' }),
+    slugField,
+    parentField,
+    defineField({ name: 'summary', type: 'text', rows: 2, group: 'content', description: 'Used on cards linking to this hub.' }),
+    defineField({ name: 'cardImage', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'icon', type: 'string', group: 'content' }),
+    sectionsField,
+    seoField,
+  ],
+  preview: routedPreview,
+})
+
+export const service = defineType({
+  name: 'service',
+  title: 'Service',
+  type: 'document',
+  groups,
+  fields: [
+    defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
+    defineField({ name: 'shortTitle', title: 'Short name (menu, cards, breadcrumbs)', type: 'string', group: 'content' }),
+    slugField,
+    parentField,
+    defineField({ name: 'hub', title: 'Category (hub)', type: 'reference', to: [{ type: 'hub' }], group: 'settings', validation: (r) => r.required() }),
+    defineField({ name: 'summary', type: 'text', rows: 2, group: 'content', description: 'Used on service cards.' }),
+    defineField({ name: 'cardImage', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'icon', type: 'string', group: 'content' }),
+    defineField({ name: 'fromPrice', type: 'reference', to: [{ type: 'priceItem' }], group: 'content', description: 'Shown as "from £…" on cards and in structured data.' }),
+    defineField({ name: 'medicalSpecialty', type: 'string', group: 'seo', options: { list: ['Psychiatric', 'Neurologic', 'Endocrine', 'PrimaryCare'] } }),
+    sectionsField,
+    seoField,
+  ],
+  preview: routedPreview,
+})
+
+export const post = defineType({
+  name: 'post',
+  title: 'Blog post',
+  type: 'document',
+  groups,
+  fields: [
+    defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
+    slugField,
+    defineField({ name: 'excerpt', type: 'text', rows: 3, group: 'content' }),
+    defineField({ name: 'coverImage', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'author', type: 'reference', to: [{ type: 'person' }], group: 'content' }),
+    defineField({ name: 'reviewer', title: 'Medically reviewed by', type: 'reference', to: [{ type: 'person' }], group: 'content' }),
+    defineField({ name: 'categories', type: 'array', of: [{ type: 'reference', to: [{ type: 'category' }] }], group: 'content' }),
+    defineField({ name: 'publishedAt', type: 'datetime', group: 'content', validation: (r) => r.required() }),
+    defineField({ name: 'updatedAt', type: 'datetime', group: 'content' }),
+    defineField({ name: 'body', type: 'postBody', group: 'content', description: 'The table of contents is built from the H2 headings.' }),
+    defineField({ name: 'related', type: 'array', of: [{ type: 'reference', to: [{ type: 'post' }, { type: 'service' }] }], group: 'content', validation: (r) => r.max(3) }),
+    seoField,
+  ],
+  orderings: [{ title: 'Newest', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
+  preview: { select: { title: 'title', subtitle: 'publishedAt', media: 'coverImage' } },
+})
+
+export const person = defineType({
+  name: 'person',
+  title: 'Team member',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'slug', type: 'slug', options: { source: 'name' } }),
+    defineField({ name: 'role', type: 'string' }),
+    defineField({ name: 'credentials', title: 'Post-nominals / registration', type: 'string', description: 'e.g. "MBChB MRCPsych · GMC 1234567"' }),
+    defineField({ name: 'photo', type: 'imageWithAlt' }),
+    defineField({ name: 'shortBio', type: 'text', rows: 3 }),
+    defineField({ name: 'bio', type: 'richText' }),
+    defineField({ name: 'team', type: 'string', options: { list: ['clinical', 'neuroscience', 'admin'] } }),
+    defineField({ name: 'tags', title: 'Services (for filtering)', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
+    defineField({ name: 'showOnHomepage', type: 'boolean', initialValue: false }),
+    defineField({ name: 'order', type: 'number' }),
+    defineField({ name: 'sameAs', title: 'Profile links (GMC, LinkedIn…)', type: 'array', of: [{ type: 'url' }] }),
+  ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'name', subtitle: 'role', media: 'photo' } },
+})
+
+export const testimonial = defineType({
+  name: 'testimonial',
+  title: 'Review',
+  type: 'document',
+  fields: [
+    defineField({ name: 'author', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'quote', type: 'text', rows: 5, validation: (r) => r.required() }),
+    defineField({ name: 'rating', type: 'number', initialValue: 5, validation: (r) => r.min(1).max(5) }),
+    defineField({ name: 'source', type: 'string', initialValue: 'Google' }),
+    defineField({ name: 'date', type: 'date' }),
+    defineField({ name: 'tags', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
+    defineField({ name: 'order', type: 'number' }),
+  ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'author', subtitle: 'quote' } },
+})
+
+export const priceItem = defineType({
+  name: 'priceItem',
+  title: 'Price',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'price', title: 'Price (£)', type: 'number' }),
+    defineField({ name: 'priceText', title: 'Price text override', type: 'string', description: 'e.g. "From £495" or "POA"' }),
+    defineField({ name: 'wasPrice', type: 'number' }),
+    defineField({ name: 'note', type: 'string' }),
+    defineField({ name: 'includes', type: 'array', of: [{ type: 'string' }] }),
+    defineField({ name: 'service', type: 'reference', to: [{ type: 'service' }] }),
+  ],
+  preview: {
+    select: { title: 'name', price: 'price', text: 'priceText', service: 'service.title' },
+    prepare: ({ title, price, text, service }) => ({ title, subtitle: [service, text || (price != null ? `£${price}` : '')].filter(Boolean).join(' · ') }),
+  },
+})
+
+export const priceGroup = defineType({
+  name: 'priceGroup',
+  title: 'Price group',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'anchorId', type: 'string' }),
+    defineField({ name: 'intro', type: 'text', rows: 2 }),
+    defineField({ name: 'items', type: 'array', of: [{ type: 'reference', to: [{ type: 'priceItem' }] }] }),
+    defineField({ name: 'order', type: 'number' }),
+  ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+})
+
+export const category = defineType({
+  name: 'category',
+  title: 'Blog category',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'slug', type: 'slug', options: { source: 'title' } }),
+  ],
+})
+
+export const promo = defineType({
+  name: 'promo',
+  title: 'Promo banner',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'text', type: 'text', rows: 2 }),
+    defineField({ name: 'image', type: 'imageWithAlt' }),
+    defineField({ name: 'cta', type: 'cta' }),
+    defineField({ name: 'showOn', title: 'Show on', type: 'array', of: [{ type: 'reference', to: ROUTED.map((type) => ({ type })) }] }),
+    defineField({ name: 'startsAt', type: 'datetime' }),
+    defineField({ name: 'endsAt', type: 'datetime' }),
+  ],
+})
+
+export const redirect = defineType({
+  name: 'redirect',
+  title: 'Redirect',
+  type: 'document',
+  fields: [
+    defineField({ name: 'from', type: 'string', description: 'Path, e.g. /old-page/', validation: (r) => r.required().custom((v) => (v?.startsWith('/') ? true : 'Must start with /')) }),
+    defineField({ name: 'to', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'permanent', type: 'boolean', initialValue: true }),
+  ],
+  preview: { select: { title: 'from', subtitle: 'to' } },
+})
+
+export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, priceGroup, category, promo, redirect]
+export const SINGLETONS = ['siteSettings']
