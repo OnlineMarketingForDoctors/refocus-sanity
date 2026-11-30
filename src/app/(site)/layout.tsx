@@ -29,6 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
     // so an editor cannot switch it off by accident. vercel.json adds the X-Robots-Tag header too.
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     openGraph: { siteName: s.title, locale: 'en_GB', type: 'website' },
+    icons: s.favicon?.asset
+      ? {
+          icon: [32, 192].map((n) => ({ url: urlFor(s.favicon!).width(n).height(n).format('png').url(), sizes: `${n}x${n}`, type: 'image/png' })),
+          apple: { url: urlFor(s.favicon).width(180).height(180).format('png').url(), sizes: '180x180' },
+        }
+      : undefined,
   }
 }
 

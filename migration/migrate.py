@@ -159,6 +159,7 @@ def step_settings(site, ctx):
         'title': 'Refocus The Brain Hub', 'legalName': 'Refocus The Brain Hub Ltd',
         'logo': ctx.image('/img/logo.webp', 'Refocus The Brain Hub'),
         'logoLight': ctx.image('/img/logo-white.webp', 'Refocus The Brain Hub'),
+        'favicon': {k: v for k, v in ctx.image('/favicon.png', '').items() if k != '_type'} | {'_type': 'image'},
         'phone': '0161 470 7093', 'phoneLabel': 'Call us now', 'email': 'hello@refocushub.co.uk',
         'address': {'street': '6 Oxford Place', 'locality': 'Manchester', 'region': 'Greater Manchester', 'postcode': 'M14 5RZ', 'country': 'GB'},
         'openingHoursText': hours_lines,

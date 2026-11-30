@@ -68,6 +68,7 @@ export const siteSettings = defineType({
     defineField({ name: 'title', title: 'Site name', type: 'string', group: 'brand', validation: (r) => r.required() }),
     defineField({ name: 'legalName', type: 'string', group: 'brand' }),
     defineField({ name: 'logo', type: 'imageWithAlt', group: 'brand' }),
+    defineField({ name: 'favicon', title: 'Favicon (square, at least 512×512 PNG)', type: 'image', group: 'brand' }),
     defineField({ name: 'logoLight', title: 'Logo (light, for dark backgrounds)', type: 'imageWithAlt', group: 'brand' }),
     defineField({ name: 'phone', type: 'string', group: 'brand' }),
     defineField({ name: 'phoneLabel', title: 'Label above phone', type: 'string', initialValue: 'Call us now', group: 'brand' }),

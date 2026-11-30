@@ -26,6 +26,7 @@ export type SiteSettings = {
   legalName?: string
   logo?: SanityImage
   logoLight?: SanityImage
+  favicon?: SanityImage
   phone?: string
   phoneLabel?: string
   email?: string
