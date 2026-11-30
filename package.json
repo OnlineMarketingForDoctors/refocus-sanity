@@ -12,7 +12,7 @@
     "migrate": "python3 -I migration/migrate.py"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.2",
