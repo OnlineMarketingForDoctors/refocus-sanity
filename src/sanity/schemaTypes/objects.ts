@@ -191,7 +191,24 @@ export const postBody = defineType({
 })
 
 /** Fields shared by every page-builder section. */
+const CLASS_WORDS: Record<string, string> = {
+  svc: 'service', ben: 'benefits', q: 'question', cd: 'countdown', ico: 'icon', img: 'image', k: 'label', cta: 'call to action', prod: 'product',
+  res: 'resources', dur: 'duration', inc: 'included', cols3: 'three columns', cols: 'columns', lb: 'lightbox', t: 'title', p: 'price', pc: 'price card',
+  nav: 'navigation', btn: 'button', ln: 'learning',
+}
+const CLASS_PHRASES: Record<string, string> = { 'sr only': 'hidden heading (screen readers)', 'split head': 'heading row', pm: 'plus/minus icon', help: 'help box' }
+
+/** "ab-team-grid" → "Team grid": a readable name for a CSS layout class (Studio previews only). */
+export function humanizeClass(cls?: string) {
+  const first = String(cls ?? '').split(' ').find((c) => c && !['section', 'dx', 'wrap', 'on-dark', 'is-reverse'].includes(c)) ?? ''
+  const raw = first.replace(/^(ab|dx|nc|pr|ct|ah|ln|bl|fc|ar|pg)-/, '').replace(/-/g, ' ').trim()
+  const joined = raw.split(' ').map((w) => CLASS_WORDS[w] ?? w).join(' ')
+  const words = CLASS_PHRASES[joined] ?? joined
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : ''
+}
+
 export const sectionBaseFields = [
+  defineField({ name: 'label', title: 'Studio label', type: 'string', group: 'content', description: 'Only shown here in the Studio, to tell sections apart. Not shown on the website.' }),
   defineField({ name: 'eyebrow', title: 'Eyebrow (kicker)', type: 'string', group: 'content' }),
   defineField({ name: 'heading', type: 'string', group: 'content' }),
   defineField({ name: 'headingLevel', type: 'string', initialValue: 'h2', options: { list: ['h2', 'h3'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),

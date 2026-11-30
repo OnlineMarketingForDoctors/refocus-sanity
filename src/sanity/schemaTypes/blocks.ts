@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
-import { BLOCK_STYLES, DECORATORS, ICONS, LIST_STYLES, spanAnnotation } from './objects'
+import { BLOCK_STYLES, DECORATORS, humanizeClass, ICONS, LIST_STYLES, spanAnnotation } from './objects'
 
 /**
  * Custom blocks used inside section bodies ("flow"). Each one is a component of the site's design
@@ -173,11 +173,19 @@ export const split = defineType({
  * text, links and images inside stay editable. Phase 2 of the restyle replaces these with
  * dedicated components.
  */
+const KIND: Record<string, string> = {
+  div: 'Block', section: 'Block', article: 'Card', aside: 'Side box', a: 'Link', button: 'Button', ul: 'List', ol: 'Numbered list', li: 'List item',
+  p: 'Paragraph', span: 'Text', strong: 'Bold text', h1: 'Heading', h2: 'Heading', h3: 'Heading', h4: 'Heading', img: 'Image', svg: 'Icon',
+  form: 'Form', input: 'Form field', select: 'Dropdown', option: 'Option', textarea: 'Text box', label: 'Field label', figure: 'Figure',
+  nav: 'Navigation', details: 'Expandable', summary: 'Expandable title', dialog: 'Pop-up', iframe: 'Embed', time: 'Date', table: 'Table',
+}
+
 export const group = defineType({
   name: 'group',
   title: 'Group',
   type: 'object',
   fields: [
+    defineField({ name: 'label', title: 'Studio label', type: 'string', description: 'Only shown here in the Studio. Not shown on the website.' }),
     defineField({ name: 'icon', title: 'Icon (for an svg element)', type: 'string', options: { list: ICONS } }),
     defineField({ name: 'text', title: 'Text', type: 'text', rows: 2, description: 'Plain text content (used instead of Content for simple labels).' }),
     defineField({ name: 'body', title: 'Content', type: 'flowColumn' }),
@@ -187,8 +195,13 @@ export const group = defineType({
     defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }] }),
   ],
   preview: {
-    select: { tag: 'tag', cls: 'className', plain: 'text', rich: 'body.0.children.0.text', label: 'link.label' },
-    prepare: ({ tag, cls, plain, rich, label }) => ({ title: plain || rich || label || `${tag || 'div'}${cls ? `.${String(cls).split(' ')[0]}` : ''}`, subtitle: `${tag || 'div'}${cls ? ` · ${cls}` : ''}` }),
+    select: { name: 'label', tag: 'tag', cls: 'className', plain: 'text', rich: 'body.0.children.0.text', linkLabel: 'link.label', icon: 'icon' },
+    prepare: ({ name, tag, cls, plain, rich, linkLabel, icon }) => {
+      const kind = KIND[tag || 'div'] ?? 'Block'
+      const style = humanizeClass(cls)
+      const text = plain || rich || linkLabel
+      return { title: name || [style, text].filter(Boolean).join(': ') || (icon ? `Icon: ${String(icon).replace('i-', '')}` : kind), subtitle: [kind, style].filter(Boolean).join(' · ') }
+    },
   },
 })
 

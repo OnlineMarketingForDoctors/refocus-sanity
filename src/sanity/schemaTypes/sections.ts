@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType, type FieldDefinition } from 'sanity'
-import { ICONS, sectionBaseFields, sectionGroups } from './objects'
+import { humanizeClass, ICONS, sectionBaseFields, sectionGroups } from './objects'
 
 /** Build a page-builder section: shared base fields + the section's own fields. */
 function section(name: string, title: string, fields: FieldDefinition[], opts: { icon?: string; variants?: string[] } = {}) {
@@ -13,8 +13,11 @@ function section(name: string, title: string, fields: FieldDefinition[], opts: {
     groups: sectionGroups,
     fields: [...sectionBaseFields, ...variant, ...fields.map((f) => ({ group: 'content', ...f }))],
     preview: {
-      select: { heading: 'heading', eyebrow: 'eyebrow', variant: 'variant' },
-      prepare: ({ heading, eyebrow, variant }) => ({ title: heading || eyebrow || title, subtitle: `${title}${variant ? ` · ${variant}` : ''}` }),
+      select: { label: 'label', heading: 'heading', eyebrow: 'eyebrow', variant: 'variant', base: 'baseClass', layout: 'layoutClass' },
+      prepare: ({ label, heading, eyebrow, variant, base, layout }) => {
+        const style = humanizeClass(base || layout)
+        return { title: label || heading || eyebrow || style || title, subtitle: [title, style, variant].filter(Boolean).join(' · ') }
+      },
     },
   })
 }
