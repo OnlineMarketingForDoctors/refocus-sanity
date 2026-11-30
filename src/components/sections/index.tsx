@@ -6,6 +6,7 @@ import { AccordionItem } from '../client/AccordionItem'
 import { Carousel } from '../client/Carousel'
 import { ParallaxImage } from '../client/Parallax'
 import { Body, Flow, TeamList } from '../flow/Flow'
+import { PostFeed } from '../blog'
 import { Deco, SectionHead, Shell, titleId } from './Shell'
 import { getSettings, getTeam, getTestimonials } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
@@ -249,6 +250,8 @@ export function SectionRenderer({ sections }: { sections?: Section[] }) {
             return <Accordion key={s._key} s={s} />
           case 'ctaSection':
             return <Talk key={s._key} s={s} />
+          case 'postFeedSection':
+            return <PostFeed key={s._key} s={s} />
           default:
             return <Unsupported key={s._key} s={s} />
         }

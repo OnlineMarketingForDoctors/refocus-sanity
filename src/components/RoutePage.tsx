@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { LegacyBehaviors } from './client/LegacyBehaviors'
 import { RevealObserver } from './client/Reveal'
 import { breadcrumbLd, faqLd, JsonLd, peopleLd, postLd, serviceLd, websiteLd } from './JsonLd'
-import { PostTemplate } from './PostTemplate'
+import { PostTemplate } from './blog'
+import { getRouteMap } from '@/sanity/lib/resolve'
 import { SectionRenderer } from './sections'
 import { getDocByPath, getSettings } from '@/sanity/lib/data'
 import { urlFor } from '@/sanity/lib/image'
@@ -51,7 +52,11 @@ export async function RoutePage({ segments }: { segments: string[] }) {
     <>
       {/* Template class for per-template legacy CSS (e.g. about.css); display: contents keeps layout unchanged. */}
       <div className={`tpl-${doc._type === 'page' ? doc.template || 'standard' : doc._type}`} style={{ display: 'contents' }}>
-        {doc._type === 'post' ? <PostTemplate doc={doc} /> : <SectionRenderer sections={doc.sections} />}
+        {doc._type === 'post' ? (
+          <PostTemplate doc={doc} blogPath={(await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/'} SectionRenderer={SectionRenderer} />
+        ) : (
+          <SectionRenderer sections={doc.sections} />
+        )}
       </div>
       <JsonLd data={ld} />
       <RevealObserver />

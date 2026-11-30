@@ -62,6 +62,7 @@ export const siteSettings = defineType({
     { name: 'nav', title: 'Menu' },
     { name: 'footer', title: 'Footer' },
     { name: 'trust', title: 'Ratings & regulators' },
+    { name: 'blog', title: 'Blog' },
     { name: 'seo', title: 'SEO defaults' },
   ],
   fields: [
@@ -109,6 +110,17 @@ export const siteSettings = defineType({
     defineField({ name: 'regulators', type: 'array', group: 'trust', of: [defineArrayMember({ type: 'object', name: 'regulator', fields: [
       defineField({ name: 'name', type: 'string' }), defineField({ name: 'logo', type: 'imageWithAlt' }), defineField({ name: 'url', type: 'url' }),
     ], preview: { select: { title: 'name', media: 'logo' } } })] }),
+    defineField({ name: 'postHeroCtas', title: 'Article hero buttons', type: 'array', of: [{ type: 'cta' }], group: 'blog' }),
+    defineField({ name: 'postPromo', title: 'Article sidebar promo', type: 'object', group: 'blog', fields: [
+      defineField({ name: 'image', type: 'imageWithAlt' }), defineField({ name: 'eyebrow', type: 'string' }), defineField({ name: 'title', type: 'string' }),
+      defineField({ name: 'body', title: 'Text, price and links', type: 'flowColumn' }),
+    ] }),
+    defineField({ name: 'postDisclaimer', title: 'Article disclaimer', type: 'richText', group: 'blog' }),
+    defineField({ name: 'postShowShare', title: 'Show share links under articles', type: 'boolean', initialValue: true, group: 'blog' }),
+    defineField({ name: 'postRelatedHeading', title: 'Related articles heading', type: 'object', group: 'blog', fields: [
+      defineField({ name: 'eyebrow', type: 'string' }), defineField({ name: 'heading', type: 'string' }), defineField({ name: 'link', type: 'link' }),
+    ] }),
+    { ...sectionsField, name: 'postSections', title: 'Sections after every article', group: 'blog' },
     defineField({ name: 'defaultSeo', type: 'seo', group: 'seo' }),
     defineField({ name: 'titleTemplate', type: 'string', group: 'seo', initialValue: '%s | Refocus' }),
   ],
@@ -190,9 +202,16 @@ export const post = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
     slugField,
-    defineField({ name: 'excerpt', type: 'text', rows: 3, group: 'content' }),
-    defineField({ name: 'coverImage', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'excerpt', title: 'Card excerpt', type: 'text', rows: 3, group: 'content' }),
+    defineField({ name: 'subtitle', title: 'Hero subtitle', type: 'text', rows: 3, group: 'content' }),
+    defineField({ name: 'coverImage', title: 'Card image', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'heroImage', type: 'imageWithAlt', group: 'content' }),
+    defineField({ name: 'heroImagePosition', type: 'string', group: 'content', initialValue: '72% center' }),
+    defineField({ name: 'externalUrl', title: 'Live article URL (until migrated)', type: 'url', group: 'settings',
+      description: 'While this post has no body, its card links here. Leave empty once the article is written in the Studio.' }),
     defineField({ name: 'author', type: 'reference', to: [{ type: 'person' }], group: 'content' }),
+    defineField({ name: 'authorLabel', title: 'Byline (when there is no author)', type: 'string', group: 'content', initialValue: 'By the Refocus team' }),
+    defineField({ name: 'readingTime', title: 'Reading time override (minutes)', type: 'number', group: 'content', description: 'Worked out from the body when empty.' }),
     defineField({ name: 'reviewer', title: 'Medically reviewed by', type: 'reference', to: [{ type: 'person' }], group: 'content' }),
     defineField({ name: 'categories', type: 'array', of: [{ type: 'reference', to: [{ type: 'category' }] }], group: 'content' }),
     defineField({ name: 'publishedAt', type: 'datetime', group: 'content', validation: (r) => r.required() }),
@@ -284,7 +303,9 @@ export const category = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'slug', type: 'slug', options: { source: 'title' } }),
+    defineField({ name: 'order', type: 'number' }),
   ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
 })
 
 export const promo = defineType({

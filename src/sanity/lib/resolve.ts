@@ -14,7 +14,7 @@ type Route = { _id: string; path: string; hidePage?: boolean }
 
 export const getRouteMap = cache(async () => {
   const routes = await sanityFetch<Route[]>({
-    query: `*[_type in ["page", "hub", "service", "post"] && defined(slug.current)]{ _id, hidePage, "path": ${PATH} }`,
+    query: `*[_type in ["page", "hub", "service", "post"] && defined(slug.current)]{ _id, hidePage, "path": select(_type == "post" && !defined(body) => externalUrl, ${PATH}) }`,
     tags: ['page', 'hub', 'service', 'post'],
   })
   return new Map(routes.map((r) => [r._id, r]))
@@ -36,7 +36,7 @@ export async function resolveTree<T>(tree: T): Promise<T> {
     // Internal links: set href from the target's current path; hidden or missing targets get none.
     if (o.kind === 'internal' && o.internal) {
       const r = routes.get(o.internal._ref ?? o.internal._id)
-      o.href = r && !r.hidePage ? r.path + (o.anchor ? `#${o.anchor}` : '') : undefined
+      o.href = r && !r.hidePage && r.path ? r.path + (o.query ? `?${o.query}` : '') + (o.anchor ? `#${o.anchor}` : '') : undefined
     }
     if ((o._type === 'team' && o.people?.some((p: any) => p._ref)) || (o._type === 'priceBox' && o.items?.some((p: any) => p._ref))) {
       for (const p of o.people ?? o.items ?? []) if (p._ref) refs.add(p._ref)

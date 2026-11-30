@@ -19,6 +19,7 @@ export const link = defineType({
     }),
     // Weak, so a link can point at an unpublished page; it renders as plain text until that page is published.
     defineField({ name: 'internal', type: 'reference', weak: true, to: ROUTABLE, hidden: ({ parent }) => parent?.kind !== 'internal' }),
+    defineField({ name: 'query', title: 'Query string (optional)', type: 'string', description: 'e.g. topic=ADHD, without ?', hidden: ({ parent }) => parent?.kind !== 'internal' }),
     defineField({ name: 'anchor', title: 'Jump to section (optional)', type: 'string', description: 'Anchor ID on the linked page, without #', hidden: ({ parent }) => parent?.kind !== 'internal' }),
     defineField({ name: 'href', title: 'URL / number / email / #anchor', type: 'string', hidden: ({ parent }) => parent?.kind === 'internal' }),
     defineField({ name: 'openInNewTab', type: 'boolean', initialValue: false }),

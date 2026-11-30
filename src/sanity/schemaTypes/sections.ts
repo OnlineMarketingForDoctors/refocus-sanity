@@ -197,7 +197,12 @@ export const postFeedSection = section('postFeedSection', 'Blog feed', [
   defineField({ name: 'count', type: 'number', initialValue: 12 }),
   defineField({ name: 'showFilter', type: 'boolean', initialValue: false }),
   defineField({ name: 'featureFirst', type: 'boolean', initialValue: false }),
-])
+  defineField({ name: 'skip', title: 'Skip the newest N posts', type: 'number', description: 'e.g. 1 when the newest post is featured above.' }),
+  defineField({ name: 'pill', title: 'Badge on the featured post', type: 'string' }),
+  defineField({ name: 'cardCta', title: 'Featured post button label', type: 'string' }),
+  ctas,
+  defineField({ name: 'emptyText', title: 'Text when a filter has no posts', type: 'string' }),
+], { variants: ['grid', 'featured', 'latest'] })
 
 export const newsletterSection = section('newsletterSection', 'Newsletter sign-up', [
   defineField({ name: 'body', type: 'text', rows: 2 }),

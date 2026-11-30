@@ -2,7 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { sanityFetch } from './client'
 import { resolveTree } from './resolve'
-import { DOC_BY_PATH_QUERY, PATHS_QUERY, POSTS_QUERY, SETTINGS_QUERY, TEAM_QUERY, TESTIMONIALS_QUERY } from './queries'
+import { CATEGORIES_QUERY, DOC_BY_PATH_QUERY, PATHS_QUERY, POSTS_QUERY, SETTINGS_QUERY, TEAM_QUERY, TESTIMONIALS_QUERY } from './queries'
 import type { RoutedDoc, SiteSettings } from '../types'
 
 export const getSettings = cache(async () => {
@@ -25,3 +25,4 @@ export const getDocByPath = cache(async (segments: string[]) => {
 export const getTestimonials = cache(() => sanityFetch<{ _id: string; author: string; quote: string; rating?: number; source?: string; tags?: string[] }[]>({ query: TESTIMONIALS_QUERY, tags: ['testimonial'] }))
 export const getTeam = cache(() => sanityFetch<Record<string, any>[]>({ query: TEAM_QUERY, tags: ['person'] })) // eslint-disable-line @typescript-eslint/no-explicit-any
 export const getPosts = cache(() => sanityFetch<Record<string, any>[]>({ query: POSTS_QUERY, tags: ['post'] })) // eslint-disable-line @typescript-eslint/no-explicit-any
+export const getCategories = cache(() => sanityFetch<{ _id: string; title: string; slug?: string }[]>({ query: CATEGORIES_QUERY, tags: ['category'] }))

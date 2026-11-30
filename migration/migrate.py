@@ -297,8 +297,182 @@ def step_pages(site, ctx):
     return step_routed(site, ctx, 'page', [p for p in PAGES if p != '/neuro-blog/'])
 
 
+def post_body(ctx, nodes):
+    """Article body (static ar-body) -> postBody Portable Text."""
+    out = []
+    for el in nodes:
+        if not getattr(el, 'name', None):
+            continue
+        c = el.get('class') or []
+        if el.name == 'p':
+            out.append(ctx.block(el, 'lead' if 'ar-lede' in c else 'normal'))
+        elif el.name in ('h2', 'h3', 'h4'):
+            out.append(ctx.block(el, el.name))
+        elif el.name in ('ul', 'ol'):
+            li = 'check' if 'check-list' in c else ('number' if el.name == 'ol' else 'bullet')
+            out += [ctx.block(x, 'normal', li) for x in el.find_all('li', recursive=False)]
+        elif 'ar-takeaways' in c:
+            out.append({'_type': 'keyTakeaways', '_key': key(), 'label': text(el.find(class_='ar-k')), 'items': [text(x) for x in el.find_all('li')]})
+        elif 'ar-cards' in c:
+            cols = next((int(x.rsplit('-', 1)[1]) for x in c if re.match(r'ar-cards-\d', x)), 2)
+            cards = []
+            for card in el.find_all('article', recursive=False):
+                use = card.select_one('.ico use')
+                h = card.find(['h3', 'h4'])
+                item = {'_type': 'inlineCard', '_key': key(), 'title': text(h), 'body': [ctx.block(x) for x in card.find_all('p', recursive=False)]}
+                if use:
+                    item['icon'] = use['href'].lstrip('#')
+                if h is not None and h.name != 'h3':
+                    item['headingLevel'] = h.name
+                cards.append(item)
+            out.append({'_type': 'inlineCards', '_key': key(), 'columns': cols, 'cards': cards})
+        elif el.name == 'figure':
+            img = ctx.image(el.find('img'))
+            cap = el.find('figcaption')
+            if cap:
+                img['caption'] = text(cap)
+            img.pop('className', None)
+            out.append({**img, '_key': key()})
+        elif 'ar-cta' in c:
+            plain = [x for x in el.find_all('p', recursive=False) if not x.get('class')]
+            out.append({'_type': 'ctaBox', '_key': key(), 'eyebrow': text(el.find(class_='kicker')), 'title': text(el.find(class_='ar-cta-t')),
+                        'body': text(plain[0]) if plain else '', 'ctas': [ctx.cta(a) for a in el.select('.btn-row a')]})
+        elif 'ar-callout' in c:
+            out.append({'_type': 'callout', '_key': key(), 'tone': 'info', 'label': text(el.find(class_='ar-k')),
+                        'body': [ctx.block(x) for x in el.find_all('p', recursive=False) if 'ar-k' not in (x.get('class') or [])]})
+        elif el.name == 'blockquote':
+            out.append({'_type': 'pullQuote', '_key': key(), 'text': text(el)})
+        elif el.name == 'footer':
+            continue  # disclaimer and share links come from Site settings
+        else:
+            ctx.warnings.append(f'unhandled article block <{el.name} class="{" ".join(c)}">')
+    return out
+
+
+def step_blog(site, ctx):
+    from bs4 import Tag
+    muts = []
+    index = site.soup('/neuro-blog/')
+    # categories, in filter order
+    cats = [b['data-filter'] for b in index.select('.bl-filter button') if b['data-filter'] != 'All']
+    for card in index.select('[data-cat]'):
+        if card['data-cat'] not in cats:
+            cats.append(card['data-cat'])
+    cat_id = {c: f"category-{re.sub(r'[^a-z0-9]+', '-', c.lower()).strip('-')}" for c in cats}
+    for n, c in enumerate(cats):
+        muts.append({'createOrReplace': {'_id': cat_id[c], '_type': 'category', 'title': c, 'slug': slug(cat_id[c][9:]), 'order': (n + 1) * 10}})
+    # posts, from the index cards
+    post_ids = {}
+    ctx.page_dir = site.root / 'neuro-blog'
+    for card in index.select('article.bl-feature, article.bl-card'):
+        a = card.select_one('h2 a, h3 a')
+        href = a['href']
+        sl = href.rstrip('/').split('/')[-1]
+        pid = f'post-{sl}'
+        if pid in {m['createOrReplace']['_id'] for m in muts}:
+            continue
+        post_ids[href] = pid
+        doc = {'_id': pid, '_type': 'post', 'title': text(a), 'slug': slug(sl), 'excerpt': text(card.select_one('.bl-body > p')),
+               'publishedAt': card.find('time')['datetime'] + 'T09:00:00Z', 'categories': [{'_type': 'reference', '_ref': cat_id[card['data-cat']], '_key': key()}],
+               'authorLabel': 'By the Refocus team'}
+        img = ctx.image(card.select_one('.bl-img img'))
+        if img:
+            img.pop('className', None)
+            doc['coverImage'] = img
+        if href.startswith('http'):
+            doc['externalUrl'] = href
+        muts.append({'createOrReplace': doc})
+    # the locally built article(s): full content
+    for m in list(muts):
+        d = m.get('createOrReplace')
+        if not d or d['_type'] != 'post' or d.get('externalUrl'):
+            continue
+        path = f"/{d['slug']['current']}/"
+        art = site.soup(path)
+        ctx.page_dir = site.root / d['slug']['current']
+        hero = art.select_one('section.pg-hero')
+        hi = hero.find('img', class_='pg-hero-img')
+        d['subtitle'] = text(hero.find(class_='pg-hero-sub'))
+        d['heroImage'] = {k: v for k, v in ctx.image(hi).items() if k not in ('className', 'attrs')}
+        pos = re.search(r'object-position:\s*([^;]+)', hi.get('style', ''))
+        if pos:
+            d['heroImagePosition'] = pos.group(1).strip()
+        times = art.select('.ar-dates time')
+        if len(times) > 1:
+            d['updatedAt'] = times[1]['datetime'] + 'T09:00:00Z'
+        by = art.select_one('.ar-dates span')
+        if by:
+            d['authorLabel'] = text(by)
+        before = len(ctx.warnings)
+        d['body'] = post_body(ctx, art.select_one('article.ar-body').children)
+        d['related'] = [{'_type': 'reference', '_ref': post_ids[x['href']], '_key': key(), '_weak': True}
+                        for x in art.select('section.ar-related .bl-card h3 a') if x['href'] in post_ids]
+        d['seo'] = seo_of(art)
+        for w in ctx.warnings[before:]:
+            print(f'  ! {path}: {w}')
+        # shared article furniture -> Site settings (patched, so other settings are untouched)
+        promo = art.select_one('aside.ar-promo')
+        pbody = promo.select_one('.ar-promo-body')
+        rest = [k for k in pbody.children if isinstance(k, Tag) and not set(k.get('class') or []) & {'ar-k', 'ar-promo-t'}]
+        rel = art.select_one('section.ar-related .split-head')
+        rel_link = rel.find('a', recursive=False)
+        settings = {
+            'postHeroCtas': [ctx.cta(x) for x in hero.select('.btn-row a')],
+            'postPromo': {'image': {k: v for k, v in ctx.image(promo.find('img')).items() if k not in ('className',)}, 'eyebrow': text(pbody.find(class_='ar-k')),
+                          'title': text(pbody.find(class_='ar-promo-t')), 'body': ctx.flow(rest, False)},
+            'postDisclaimer': [ctx.block(art.select_one('.ar-disclaimer'))],
+            'postShowShare': bool(art.select_one('.ar-share')),
+            'postRelatedHeading': {'eyebrow': text(rel.find(class_='kicker')), 'heading': text(rel.find('h2')),
+                                   'link': ctx.link(rel_link['href'], text(rel_link)) if rel_link else None},
+            'postSections': [ctx.section(x) for x in art.select('main > section.pg-news, main > section.closing')],
+        }
+        muts.append({'patch': {'id': 'siteSettings', 'set': settings}})
+    # the blog index page
+    ctx.page_dir = site.root / 'neuro-blog'
+    secs = []
+    for sec in index.select('main > *'):
+        c = sec.get('class') or []
+        if 'bl-featured-sec' in c:
+            pill = sec.select_one('.pill')
+            btn = sec.select_one('.bl-body > a.btn')
+            secs.append({'_type': 'postFeedSection', '_key': key(), 'variant': 'featured', 'source': 'latest', 'anchorId': sec.get('id'),
+                         'pill': text(pill) if pill else None, 'cardCta': text(btn) if btn else None})
+        elif 'bl-list' in c:
+            head = sec.select_one('.split-head > div')
+            b = ctx.base(sec)
+            empty = sec.select_one('.bl-empty')
+            secs.append({'_type': 'postFeedSection', '_key': key(), 'variant': 'grid', 'source': 'latest', 'skip': 1, 'showFilter': True, 'count': 0,
+                         'eyebrow': text(head.find(class_='kicker')), 'heading': text(head.find('h2')), 'decoration': b.get('decoration'), 'decorationTop': b.get('decorationTop'),
+                         'emptyText': empty.find(string=True, recursive=False).strip() if empty else None})
+        else:
+            secs.append(ctx.section(sec))
+    page = {'_id': 'page-neuro-blog', '_type': 'page', 'title': text(index.find('h1')), 'slug': slug('neuro-blog'), 'template': 'blogIndex',
+            'shortTitle': site.menu_labels.get('/neuro-blog/'), 'sections': [x for x in secs if x], 'seo': seo_of(index)}
+    muts.append({'createOrReplace': {k: v for k, v in page.items() if v is not None}})
+    # the learning hub
+    hubsoup = site.soup('/learning-page/')
+    ctx.page_dir = site.root / 'learning-page'
+    secs = []
+    for sec in hubsoup.select('main > *'):
+        if 'ln-latest' in (sec.get('class') or []):
+            head = sec.select_one('.split-head > div')
+            btn = sec.select_one('.split-head > a')
+            secs.append({'_type': 'postFeedSection', '_key': key(), 'variant': 'latest', 'source': 'latest', 'anchorId': sec.get('id'),
+                         'count': len(sec.select('.bl-card')), 'eyebrow': text(head.find(class_='kicker')), 'heading': text(head.find('h2')),
+                         'ctas': [ctx.cta(btn)] if btn else []})
+        else:
+            secs.append(ctx.section(sec))
+    hub = {'_id': 'hub-learning-page', '_type': 'hub', 'title': text(hubsoup.find('h1')), 'slug': slug('learning-page'),
+           'shortTitle': site.menu_labels.get('/learning-page/'), 'sections': [x for x in secs if x], 'seo': seo_of(hubsoup)}
+    muts.append({'createOrReplace': {k: v for k, v in hub.items() if v is not None}})
+    for p in ctx.prices:
+        muts.insert(0, {'createOrReplace': p})
+    ctx.prices = []
+    return muts
+
+
 STEPS = {'stubs': step_stubs, 'settings': step_settings, 'people': step_people, 'reviews': step_reviews, 'services': step_services,
-         'hubs': step_hubs, 'pages': step_pages}
+         'hubs': step_hubs, 'pages': step_pages, 'blog': step_blog}
 
 
 def main():

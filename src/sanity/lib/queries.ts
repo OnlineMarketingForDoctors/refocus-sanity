@@ -11,7 +11,7 @@ const LINK = `{
   ...,
   "href": select(
     kind == "internal" && internal->hidePage == true => null,
-    kind == "internal" => internal->{ "p": ${PATH} }.p + coalesce("#" + anchor, ""),
+    kind == "internal" => internal->{ "p": ${PATH} }.p + coalesce("?" + query, "") + coalesce("#" + anchor, ""),
     href
   )
 }`
@@ -102,13 +102,21 @@ export const SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
 }`)
 
 /** All routed paths, for generateStaticParams. */
-export const PATHS_QUERY = defineQuery(`*[_type in ["page", "hub", "service", "post"] && defined(slug.current) && hidePage != true]{ "path": ${PATH} }`)
+export const PATHS_QUERY = defineQuery(`*[_type in ["page", "hub", "service", "post"] && defined(slug.current) && hidePage != true && !(_type == "post" && !defined(body))]{ "path": ${PATH} }`)
+
+/** Card fields of a post. A post without a body links to its live article (externalUrl). */
+export const POST_CARD = `{
+  _id, title, excerpt, publishedAt, externalUrl, coverImage${IMAGE},
+  "href": select(defined(body) => ${PATH}, externalUrl),
+  "category": categories[0]->{ title, "slug": slug.current }
+}`
 
 /** Resolve a path to a document. Parent slug is "" for top-level URLs. */
 export const DOC_BY_PATH_QUERY = defineQuery(`*[
   _type in ["page", "hub", "service", "post"] &&
   slug.current == $slug &&
   hidePage != true &&
+  !(_type == "post" && !defined(body)) &&
   coalesce(parent->slug.current, "") == $parent
 ][0]{
   _id, _type, _updatedAt, title, shortTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
@@ -119,13 +127,14 @@ export const DOC_BY_PATH_QUERY = defineQuery(`*[
   fromPrice->${PRICE},
   cardImage${IMAGE},
   _type == "post" => {
-    excerpt, publishedAt, updatedAt,
+    excerpt, subtitle, publishedAt, updatedAt, authorLabel, readingTime, externalUrl, heroImagePosition,
     coverImage${IMAGE},
+    heroImage${IMAGE},
     author->${PERSON},
     reviewer->${PERSON},
     categories[]->{ title, "slug": slug.current },
     body[]{ ..., markDefs[]{ ..., _type == "link" => ${LINK} }, _type == "figure" => ${IMAGE}, _type == "ctaBox" => { ..., cta${CTA} }, _type == "inlineCards" => { ..., cards[]{ ..., link${LINK} } } },
-    related[]->${CARD_DOC}
+    related[]->${POST_CARD}
   },
   ${SECTIONS}
 }`)
@@ -134,6 +143,6 @@ export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial"] | order
 
 export const TEAM_QUERY = defineQuery(`*[_type == "person"] | order(order asc){ ..., photo${IMAGE}, bio${RICH} }`)
 
-export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
-  _id, title, excerpt, publishedAt, "path": ${PATH}, coverImage${IMAGE}, categories[]->{ title, "slug": slug.current }
-}`)
+export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc)${POST_CARD}`)
+
+export const CATEGORIES_QUERY = defineQuery(`*[_type == "category"] | order(order asc, title asc){ _id, title, "slug": slug.current }`)

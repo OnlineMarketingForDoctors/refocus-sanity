@@ -114,6 +114,9 @@ class Ctx:
             out.update(kind='anchor', href=href)
         elif href.startswith('/'):
             path, _, anchor = href.partition('#')
+            path, _, query = path.partition('?')
+            if query:
+                out['query'] = query
             if not path.endswith('/'):
                 path += '/'
             doc = self.paths.get(path)
