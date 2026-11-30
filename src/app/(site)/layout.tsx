@@ -46,11 +46,12 @@ const logoProps = (img?: SanityImage) => {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings()
-  const nav: HeaderNavItem[] = (s.mainNav ?? []).map((n) => ({
+  // Links to hidden pages resolve to no href; drop them rather than render dead menu entries.
+  const nav: HeaderNavItem[] = (s.mainNav ?? []).filter((n) => n.link?.href).map((n) => ({
     key: n._key,
     link: { label: n.link?.label, href: n.link?.href },
     overview: n.overviewLink?.href ? { label: n.overviewLink.label, href: n.overviewLink.href } : undefined,
-    groups: (n.groups ?? []).map((g) => ({ key: g._key, heading: g.heading, links: (g.links ?? []).map((l) => ({ key: l._key, label: l.label, href: l.href })) })),
+    groups: (n.groups ?? []).map((g) => ({ key: g._key, heading: g.heading, links: (g.links ?? []).filter((l) => l.href).map((l) => ({ key: l._key, label: l.label, href: l.href })) })),
   }))
   return (
     <html lang="en-GB" className={`js ${figtree.variable} ${newsreader.variable}`}>

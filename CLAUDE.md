@@ -26,7 +26,7 @@ Push every change straight to `main`.
 
 ## Routing
 
-One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub | service | post`. A document's URL is `/{parent.slug}/{slug}/`, or `/{slug}/` without a parent; `hub` on a service is its category and does not change the URL. The home page is the `page` with slug `home`. Keep `PATH` in `src/sanity/lib/queries.ts` and `isPathUnique` in `src/sanity/schemaTypes/documents.ts` in sync.
+One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub | service | post`. A document's URL is `/{parent.slug}/{slug}/`, or `/{slug}/` without a parent; `hub` on a service is its category and does not change the URL. The home page is the `page` with slug `home`. A `page` or `hub` with `hidePage` on is a URL folder only: its own URL returns 404, it is left out of the build, breadcrumbs skip it and internal links to it render as plain text, while its children keep their URLs. Use it instead of Unpublish for a parent page (the Care hub, `/care-main-page/`, is hidden this way); unpublishing a parent breaks its children's URLs. Keep `PATH` in `src/sanity/lib/queries.ts` and `isPathUnique` in `src/sanity/schemaTypes/documents.ts` in sync.
 
 ## Content model
 

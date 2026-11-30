@@ -67,8 +67,8 @@ export type RoutedDoc = {
   medicalSpecialty?: string
   path: string
   seo?: Seo
-  parent?: { title: string; shortTitle?: string; path: string }
-  hub?: { title: string; shortTitle?: string; path: string }
+  parent?: { title: string; shortTitle?: string; path: string; hidePage?: boolean }
+  hub?: { title: string; shortTitle?: string; path: string; hidePage?: boolean }
   sections?: Section[]
   [k: string]: any
 }

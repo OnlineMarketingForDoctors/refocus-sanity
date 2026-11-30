@@ -38,7 +38,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
             <div key={col._key}>
               <h3>{col.heading}</h3>
               <ul className="footer-links">
-                {col.links?.map((l) => (
+                {col.links?.filter((l) => l.href).map((l) => (
                   <li key={l._key}>
                     <CmsLink link={l} />
                   </li>
@@ -81,7 +81,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
           <span>{(s.copyright ?? '').replace('{year}', year)}</span>
           {!!s.legalLinks?.length && (
             <nav className="footer-legal" aria-label="Policies">
-              {s.legalLinks.map((l) => (
+              {s.legalLinks.filter((l) => l.href).map((l) => (
                 <CmsLink key={l._key} link={l} />
               ))}
             </nav>

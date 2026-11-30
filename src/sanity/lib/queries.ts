@@ -10,6 +10,7 @@ export const PATH = `select(
 const LINK = `{
   ...,
   "href": select(
+    kind == "internal" && internal->hidePage == true => null,
     kind == "internal" => internal->{ "p": ${PATH} }.p + coalesce("#" + anchor, ""),
     href
   )
@@ -40,7 +41,7 @@ const FLOW_MEMBER = `
 `
 const FLOW = `[]{ ${FLOW_MEMBER}, _type == "split" => { ..., media[]{ ${FLOW_MEMBER} }, copy[]{ ${FLOW_MEMBER} } }, _type == "group" => { ..., body[]{ ${FLOW_MEMBER} } } }`
 
-const CARD_DOC = `{ _id, _type, title, shortTitle, summary, icon, "path": ${PATH}, cardImage${IMAGE} }`
+const CARD_DOC = `{ _id, _type, title, shortTitle, summary, icon, hidePage, "path": select(hidePage == true => null, ${PATH}), cardImage${IMAGE} }`
 
 const PERSON = `{ _id, name, role, credentials, shortBio, bio${RICH}, team, tags, photo${IMAGE}, sameAs }`
 
@@ -101,19 +102,20 @@ export const SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
 }`)
 
 /** All routed paths, for generateStaticParams. */
-export const PATHS_QUERY = defineQuery(`*[_type in ["page", "hub", "service", "post"] && defined(slug.current)]{ "path": ${PATH} }`)
+export const PATHS_QUERY = defineQuery(`*[_type in ["page", "hub", "service", "post"] && defined(slug.current) && hidePage != true]{ "path": ${PATH} }`)
 
 /** Resolve a path to a document. Parent slug is "" for top-level URLs. */
 export const DOC_BY_PATH_QUERY = defineQuery(`*[
   _type in ["page", "hub", "service", "post"] &&
   slug.current == $slug &&
+  hidePage != true &&
   coalesce(parent->slug.current, "") == $parent
 ][0]{
   _id, _type, _updatedAt, title, shortTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
   "path": ${PATH},
   seo{ ..., ogImage${IMAGE} },
-  parent->{ title, shortTitle, "path": ${PATH} },
-  hub->{ title, shortTitle, "path": ${PATH} },
+  parent->{ title, shortTitle, hidePage, "path": ${PATH} },
+  hub->{ title, shortTitle, hidePage, "path": ${PATH} },
   fromPrice->${PRICE},
   cardImage${IMAGE},
   _type == "post" => {

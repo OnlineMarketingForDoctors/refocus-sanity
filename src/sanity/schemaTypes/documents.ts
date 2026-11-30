@@ -124,6 +124,10 @@ export const page = defineType({
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
     slugField,
     parentField,
+    defineField({
+      name: 'hidePage', title: 'Hide this page', type: 'boolean', group: 'settings', initialValue: false,
+      description: 'Takes this page off the site (its URL returns 404 and links to it are removed) while pages underneath it keep their URLs. Use this instead of Unpublish for a page that is the parent of other pages.',
+    }),
     defineField({ name: 'hub', title: 'Category (hub)', type: 'reference', to: [{ type: 'hub' }], group: 'settings', description: 'Used for breadcrumbs and related links. Independent of the URL.' }),
     defineField({ name: 'template', type: 'string', group: 'settings', initialValue: 'standard', options: { list: ['home', 'standard', 'prices', 'contact', 'about', 'blogIndex', 'landing'] } }),
     defineField({ name: 'hideBreadcrumbs', type: 'boolean', group: 'settings' }),
@@ -143,6 +147,10 @@ export const hub = defineType({
     defineField({ name: 'shortTitle', title: 'Short name (menu, breadcrumbs)', type: 'string', group: 'content' }),
     slugField,
     parentField,
+    defineField({
+      name: 'hidePage', title: 'Hide this page', type: 'boolean', group: 'settings', initialValue: false,
+      description: 'Takes this page off the site (its URL returns 404 and links to it are removed) while pages underneath it keep their URLs. Use this instead of Unpublish for a page that is the parent of other pages.',
+    }),
     defineField({ name: 'summary', type: 'text', rows: 2, group: 'content', description: 'Used on cards linking to this hub.' }),
     defineField({ name: 'cardImage', type: 'imageWithAlt', group: 'content' }),
     defineField({ name: 'icon', type: 'string', group: 'content' }),

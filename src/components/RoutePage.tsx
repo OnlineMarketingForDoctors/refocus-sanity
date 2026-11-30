@@ -24,7 +24,9 @@ export async function routeMetadata(segments: string[]): Promise<Metadata> {
 
 function crumbs(doc: RoutedDoc) {
   const list = [{ name: 'Home', path: '/' }]
-  const parent = doc.parent ?? doc.hub
+  // A hidden parent (a URL folder with no page of its own) is skipped in favour of the category hub.
+  const visible = <T extends { hidePage?: boolean }>(p?: T) => (p && !p.hidePage ? p : undefined)
+  const parent = visible(doc.parent) ?? visible(doc.hub)
   if (parent && parent.path !== doc.path) list.push({ name: parent.shortTitle || parent.title, path: parent.path })
   list.push({ name: doc.shortTitle || doc.title, path: doc.path })
   return list
