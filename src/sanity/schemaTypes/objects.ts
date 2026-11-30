@@ -2,9 +2,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity'
 
 /** Icon names available in the site's SVG sprite. */
 export const ICONS = [
-  'i-shield', 'i-brain', 'i-people', 'i-person', 'i-doc', 'i-layers', 'i-path', 'i-puzzle', 'i-book', 'i-leaf', 'i-wave',
-  'i-home', 'i-compass', 'i-pill', 'i-venus', 'i-peak', 'i-heart', 'i-flask', 'i-lifespan', 'i-infinity', 'i-clock',
-  'i-sun', 'i-drop', 'i-spark', 'i-calendar', 'i-gift', 'i-phone', 'i-mail', 'i-pin', 'i-check', 'i-star', 'i-cart', 'i-whatsapp',
+  'i-book', 'i-brain', 'i-calendar', 'i-cart', 'i-check', 'i-clock', 'i-close', 'i-compass', 'i-doc', 'i-down', 'i-drop', 'i-flask', 'i-gift', 'i-google', 'i-heart', 'i-home', 'i-infinity', 'i-layers', 'i-leaf', 'i-left', 'i-lifespan', 'i-mail', 'i-menu', 'i-path', 'i-peak', 'i-people', 'i-person', 'i-phone', 'i-pill', 'i-pin', 'i-puzzle', 'i-right', 'i-shield', 'i-spark', 'i-star', 'i-sun', 'i-up', 'i-venus', 'i-wave', 'i-whatsapp',
 ].map((v) => ({ title: v.replace('i-', ''), value: v }))
 
 export const ROUTABLE = [{ type: 'page' }, { type: 'hub' }, { type: 'service' }, { type: 'post' }]
@@ -19,7 +17,8 @@ export const link = defineType({
       name: 'kind', title: 'Link type', type: 'string', initialValue: 'internal',
       options: { list: ['internal', 'external', 'tel', 'mailto', 'anchor'], layout: 'radio', direction: 'horizontal' },
     }),
-    defineField({ name: 'internal', type: 'reference', to: ROUTABLE, hidden: ({ parent }) => parent?.kind !== 'internal' }),
+    // Weak, so a link can point at an unpublished page; it renders as plain text until that page is published.
+    defineField({ name: 'internal', type: 'reference', weak: true, to: ROUTABLE, hidden: ({ parent }) => parent?.kind !== 'internal' }),
     defineField({ name: 'anchor', title: 'Jump to section (optional)', type: 'string', description: 'Anchor ID on the linked page, without #', hidden: ({ parent }) => parent?.kind !== 'internal' }),
     defineField({ name: 'href', title: 'URL / number / email / #anchor', type: 'string', hidden: ({ parent }) => parent?.kind === 'internal' }),
     defineField({ name: 'openInNewTab', type: 'boolean', initialValue: false }),
@@ -47,7 +46,18 @@ export const imageWithAlt = defineType({
   fields: [
     defineField({ name: 'alt', title: 'Alternative text', type: 'string', description: 'Describe the image for screen readers. Leave empty only for purely decorative images.' }),
     defineField({ name: 'caption', type: 'string' }),
+    defineField({ name: 'className', title: 'Layout style', type: 'string', hidden: true }),
+    defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }], hidden: true }),
   ],
+})
+
+/** An HTML attribute kept from the original markup (data-*, aria-*, id, style…). */
+export const htmlAttr = defineType({
+  name: 'htmlAttr',
+  title: 'Attribute',
+  type: 'object',
+  fields: [defineField({ name: 'name', type: 'string' }), defineField({ name: 'value', type: 'string' })],
+  preview: { select: { title: 'name', subtitle: 'value' } },
 })
 
 export const seo = defineType({
@@ -87,14 +97,22 @@ export const navItem = defineType({
 })
 
 const linkAnnotation = defineArrayMember({ type: 'link', name: 'link', title: 'Link' })
-export const DECORATORS = [{ title: 'Strong', value: 'strong' }, { title: 'Emphasis', value: 'em' }, { title: 'Small', value: 'small' }]
+/** Inline span with a CSS class, for styled words inside a line of text. */
+export const spanAnnotation = defineArrayMember({
+  type: 'object', name: 'span', title: 'Styled text',
+  fields: [defineField({ name: 'className', title: 'Style', type: 'string' })],
+})
+export const DECORATORS = [
+  { title: 'Strong', value: 'strong' }, { title: 'Emphasis', value: 'em' }, { title: 'Small', value: 'small' }, { title: 'Strike-through (old price)', value: 's' },
+  { title: 'Underline', value: 'u' }, { title: 'Superscript', value: 'sup' }, { title: 'Subscript', value: 'sub' }, { title: 'Code', value: 'code' }, { title: 'Highlight', value: 'mark' },
+]
 
 /** Paragraph styles and list styles shared by every section body. Each maps to a class in the site CSS. */
 export const BLOCK_STYLES = [
   { title: 'Normal', value: 'normal' }, { title: 'Lead paragraph', value: 'lead' }, { title: 'H3', value: 'h3' }, { title: 'H4', value: 'h4' },
   { title: 'Note', value: 'note' }, { title: 'Small print', value: 'small' }, { title: 'Statement (large)', value: 'statement' },
   { title: 'Pull quote', value: 'pull' }, { title: 'Highlighted paragraph', value: 'extra' }, { title: 'Sub-heading (H3, spaced)', value: 'subhead' },
-  { title: 'Kicker', value: 'kicker' }, { title: 'H2', value: 'h2' },
+  { title: 'Kicker', value: 'kicker' }, { title: 'H2', value: 'h2' }, { title: 'Inline text (no paragraph)', value: 'inline' },
 ]
 export const LIST_STYLES = [
   { title: 'Bullet', value: 'bullet' }, { title: 'Numbered', value: 'number' }, { title: 'Ticks', value: 'check' },
@@ -109,7 +127,7 @@ export const richText = defineType({
   title: 'Rich text',
   type: 'array',
   of: [
-    defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation] } }),
+    defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation] } }),
     defineArrayMember({ type: 'imageWithAlt' }),
     defineArrayMember({ type: 'textLink' }),
     defineArrayMember({ type: 'buttons' }),
@@ -186,4 +204,4 @@ export const sectionBaseFields = [
 ]
 export const sectionGroups = [{ name: 'content', title: 'Content', default: true }, { name: 'design', title: 'Design' }]
 
-export const objectTypes = [link, cta, imageWithAlt, seo, navItem, richText, postBody]
+export const objectTypes = [htmlAttr, link, cta, imageWithAlt, seo, navItem, richText, postBody]

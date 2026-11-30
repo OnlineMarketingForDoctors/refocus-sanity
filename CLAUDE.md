@@ -22,7 +22,7 @@ Push every change straight to `main`.
 - All media goes through Sanity's image CDN and `next/image` (custom loader in `src/sanity/lib/imageLoader.ts`). Never set `images.unoptimized`. Only the decorative wave SVGs in `public/img/` are design-system assets.
 - JSON-LD is generated from content in `src/components/JsonLd.tsx`: Organization/MedicalClinic on every page, WebSite on the home page, BreadcrumbList on inner pages, FAQPage wherever an `accordionSection` opts in, MedicalWebPage + procedure on services, BlogPosting on posts. `AggregateRating` is emitted only when `siteSettings.rating.emitSchema` is switched on.
 - Every page is prerendered (`generateStaticParams`) with ISR (`revalidate = 60`). `/api/revalidate` takes Sanity's webhook and revalidates by tag.
-- Client components stay at the leaves (`src/components/client/`).
+- Client components stay at the leaves (`src/components/client/`). `LegacyBehaviors` runs the static site's page scripts (`legacy.ts`, ported unchanged) against the same markup; React owns the header, review carousel, FAQ accordions and steps (`data-managed`).
 
 ## Routing
 
@@ -30,15 +30,15 @@ One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub |
 
 ## Content model
 
-Pages are built from `sections`. The generic "Content" section (`richTextSection`) has a `body` of type `flow`: Portable Text plus design-system blocks (`split`, `cards`, `box`, `steps`, `timeline`, `contrast`, `team`, `priceBox`, `collage`, `buttons`, `textLink`, `group`). Paragraph and list styles map to the static site's CSS classes (see `src/components/RichText.tsx`). Shared documents: `person`, `testimonial`, `priceItem`, `priceGroup`, `category`, `promo`, `redirect`, plus the `siteSettings` singleton.
+Pages are built from `sections`. The generic "Content" section (`richTextSection`) has a `body` of type `flow`: Portable Text plus design-system blocks (`split`, `cards`, `box`, `steps`, `timeline`, `contrast`, `team`, `priceBox`, `collage`, `buttons`, `textLink`, `group`). Paragraph and list styles map to the static site's CSS classes (see `src/components/RichText.tsx`). One-off layouts (most of Home, About, Prices, Contact, At-home) use the generic `group` block: it keeps the original tag, class and attributes, with editable text, links, images and icons inside, so they render exactly as designed. A Content section can also carry its own `baseClass`, `sectionTag`, `attrs` and `background`. Phase 2 replaces groups with dedicated components. Sanity limits documents to 20 levels of nesting, which is why groups store plain text in `text` and `<svg><use>` icons in `icon`. Shared documents: `person`, `testimonial`, `priceItem`, `priceGroup`, `category`, `promo`, `redirect`, plus the `siteSettings` singleton.
 
 ## Styles
 
-Phase 1 (current): the static site's `styles.css`, `pages.css` and `about.css` are ported verbatim into `src/styles/legacy/` and loaded in a `legacy` cascade layer below Tailwind's utilities. Tailwind's preflight is not loaded. Components reproduce the static markup and class names, so visual parity holds. Phase 2 refactors to Tailwind section by section; don't restyle and replatform at once.
+Phase 1 (current): the static site's `styles.css`, `pages.css` and `about.css` are ported verbatim into `src/styles/legacy/` and loaded in a `legacy` cascade layer below Tailwind's utilities. `about.css` is scoped with `:where(.tpl-about)` because the static site loaded it only on the About page; `RoutePage` wraps each page in a `display: contents` element with a `tpl-<template>` class for that. Tailwind's preflight is not loaded. Components reproduce the static markup and class names, so visual parity holds. Phase 2 refactors to Tailwind section by section; don't restyle and replatform at once.
 
 ## Migration
 
-`migration/migrate.py` imports the built static pages (`--site ../refocus-hub`) with BeautifulSoup: it uploads images to Sanity and writes documents with deterministic ids (`service-<slug>`, `hub-<slug>`, `page-<slug>`, `person-<key>`, `price-<service>-<n>`). Steps: `stubs,settings,people,reviews,services`. Route stubs are created only if missing. It needs a Sanity write token (`SANITY_WRITE_TOKEN`, or a proxy that injects one). After a schema change, run `npx sanity schema validate` and `npx sanity documents validate`.
+`migration/migrate.py` imports the built static pages (`--site ../refocus-hub`) with BeautifulSoup: it uploads images to Sanity and writes documents with deterministic ids (`service-<slug>`, `hub-<slug>`, `page-<slug>`, `person-<key>`, `price-<service>-<n>`). Steps (`--only`, comma-separated): `stubs,settings,people,reviews,services,hubs,pages`. Route stubs are created only if missing. A document that is unpublished in the Studio is re-imported as a draft only, and `hidePage` is kept. Re-running a step replaces the documents it writes, so don't re-run a step whose documents the client has since edited in the Studio (the women's ADHD service has a Studio edit). It needs a Sanity write token (`SANITY_WRITE_TOKEN`, or a proxy that injects one). After a schema change, run `npx sanity schema validate` and `npx sanity documents validate`.
 
 ## Local development
 

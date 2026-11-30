@@ -5,6 +5,9 @@ import { baseComponents, RichText } from '../RichText'
 import { SanityImage } from '../SanityImage'
 import { Steps } from '../client/Steps'
 import type { RichText as RT, SanityImage as Img } from '@/sanity/types'
+import { toProps, VOID_TAGS } from '@/lib/attrs'
+import { fileUrl, urlFor } from '@/sanity/lib/image'
+import { linkHref } from '../CmsLink'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -24,7 +27,7 @@ function Box({ value }: { value: any }) {
   return (
     <Tag className={cls || undefined}>
       {value.title && <h3>{value.title}</h3>}
-      <RichText value={value.body} />
+      <RichText value={value.body} components={columnComponents} />
     </Tag>
   )
 }
@@ -40,7 +43,7 @@ function Cards({ value }: { value: any }) {
             <article className="dx-inc" key={c._key}>
               {c.icon && <span className="ico"><Icon id={c.icon} /></span>}
               <h3>{c.title}</h3>
-              <RichText value={c.body} />
+              <RichText value={c.body} components={columnComponents} />
             </article>
           ))}
         </div>
@@ -52,7 +55,7 @@ function Cards({ value }: { value: any }) {
             <div className="dx-col" key={c._key}>
               {c.icon && <span className="ico"><Icon id={c.icon} /></span>}
               <h3>{c.title}</h3>
-              <RichText value={c.body} />
+              <RichText value={c.body} components={columnComponents} />
             </div>
           ))}
         </div>
@@ -66,7 +69,7 @@ function Cards({ value }: { value: any }) {
               <SanityImage image={c.image} width={900} sizes="(min-width: 900px) 520px, 100vw" />
               <div>
                 <h3>{c.title}</h3>
-                <RichText value={c.body} />
+                <RichText value={c.body} components={columnComponents} />
               </div>
             </article>
           ))}
@@ -81,7 +84,7 @@ function Cards({ value }: { value: any }) {
                 <span className="dx-tool-name">{c.label}</span>
                 <span className="dx-tool-sub">{c.sub}</span>
               </div>
-              <RichText value={c.body} />
+              <RichText value={c.body} components={columnComponents} />
             </article>
           ))}
         </div>
@@ -94,7 +97,7 @@ function Cards({ value }: { value: any }) {
               <span className="ico"><Icon id={c.icon} /></span>
               <div>
                 <h3>{c.title}</h3>
-                <RichText value={c.body} />
+                <RichText value={c.body} components={columnComponents} />
               </div>
             </li>
           ))}
@@ -130,7 +133,7 @@ function StepsBlock({ value }: { value: any }) {
           <SanityImage image={img} width={1000} className="reveal-img" sizes="(min-width: 900px) 480px, 100vw" />
         </div>
       )}
-      <Steps items={(value.items ?? []).map((s: any) => ({ key: s._key, label: s.label, title: s.title, panel: <RichText value={s.body} /> }))} />
+      <Steps items={(value.items ?? []).map((s: any) => ({ key: s._key, label: s.label, title: s.title, panel: <RichText value={s.body} components={columnComponents} /> }))} />
     </div>
   )
 }
@@ -149,7 +152,7 @@ function Timeline({ value }: { value: any }) {
                 Duration: {t.duration}
               </p>
             )}
-            <RichText value={t.body} />
+            <RichText value={t.body} components={columnComponents} />
           </div>
         </li>
       ))}
@@ -224,7 +227,56 @@ function Collage({ value }: { value: any }) {
   )
 }
 
+/** A generic design element: original tag, class and attributes, editable content inside. */
+function Group({ value }: { value: any }) {
+  const Tag = (value.tag || 'div') as any
+  const props: Record<string, unknown> = { className: value.className || undefined, ...toProps(value.attrs) }
+  if (value.link) {
+    const href = linkHref(value.link)
+    if (href) props.href = href
+    if (value.link.openInNewTab) {
+      props.target ??= '_blank'
+      props.rel ??= 'noopener'
+    }
+  }
+  if (value.icon)
+    return (
+      <Tag {...props}>
+        <use href={`#${value.icon}`} />
+      </Tag>
+    )
+  if (VOID_TAGS.has(Tag)) return <Tag {...props} />
+  if (value.text != null && !value.body?.length) {
+    if (Tag === 'textarea') return <textarea {...props} defaultValue={value.text} />
+    return <Tag {...props}>{value.text}</Tag>
+  }
+  if (!value.body?.length) return <Tag {...props} />
+  if (Tag === 'select' || Tag === 'textarea' || Tag === 'option') {
+    // Form controls take plain text content.
+    const text = (value.body as any[]).map((b) => (b.children ?? []).map((c: any) => c.text ?? '').join('')).join('')
+    if (Tag === 'textarea') return <textarea {...props} defaultValue={text} />
+    if (Tag === 'option') return <option {...props}>{text}</option>
+  }
+  return (
+    <Tag {...props}>
+      <RichText value={value.body} components={columnComponents} />
+    </Tag>
+  )
+}
+
+function Video({ value }: { value: any }) {
+  return (
+    <video className={value.className || undefined} poster={value.poster?.asset ? urlFor(value.poster).url() : undefined} {...toProps(value.attrs)}>
+      {(value.sources ?? []).map((s: any) => (
+        <source key={s._key} src={fileUrl(s.file)} media={s.media || undefined} type="video/mp4" />
+      ))}
+    </video>
+  )
+}
+
 const blockTypes = {
+  group: Group,
+  video: Video,
   collage: Collage,
   box: Box,
   cards: Cards,
@@ -252,17 +304,20 @@ function Split({ value }: { value: any }) {
   )
 }
 
-function Group({ value }: { value: any }) {
-  return (
-    <div className={value.className || undefined}>
-      <RichText value={value.body} components={columnComponents} />
-    </div>
-  )
-}
-
-const flowComponents: PortableTextComponents = { ...columnComponents, types: { ...columnComponents.types, split: Split, group: Group } }
+const flowComponents: PortableTextComponents = { ...columnComponents, types: { ...columnComponents.types, split: Split } }
 
 /** Renders a section body (Portable Text with design-system blocks). */
+/** Content rendered before a section's container (background images, decoration). */
+export function Background({ value }: { value?: RT | null }) {
+  if (!value?.length) return null
+  return <RichText value={value} components={columnComponents} />
+}
+
+/** Rich text that may contain design blocks (groups, video…): card and box bodies, FAQ answers. */
+export function Body({ value }: { value?: RT | null }) {
+  return <RichText value={value} components={columnComponents} />
+}
+
 export function Flow({ value }: { value?: RT | null }) {
   if (!value?.length) return null
   return (

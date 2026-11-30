@@ -24,6 +24,7 @@ const icon = defineField({ name: 'icon', type: 'string', options: { list: ICONS 
 
 export const heroSection = section('heroSection', 'Hero', [
   defineField({ name: 'h1', title: 'Page heading (H1)', type: 'string', validation: (r) => r.required() }),
+  defineField({ name: 'h1Rich', title: 'Page heading with formatting (optional)', type: 'richText', description: 'Overrides the plain heading when the design needs line breaks or styled words.' }),
   defineField({ name: 'longHeading', title: 'Long heading (smaller type)', type: 'boolean', initialValue: false }),
   defineField({ name: 'sub', title: 'Sub-heading', type: 'text', rows: 3 }),
   defineField({ name: 'image', type: 'imageWithAlt' }),
@@ -43,6 +44,11 @@ export const richTextSection = section('richTextSection', 'Content', [
   defineField({ name: 'headBody', title: 'Extra content under the heading', type: 'richText' }),
   defineField({ name: 'body', type: 'flow' }),
   defineField({ name: 'wrapClass', title: 'Container layout style', type: 'string', group: 'design' }),
+  defineField({ name: 'background', title: 'Background and decoration (before the container)', type: 'flowColumn', group: 'design' }),
+  defineField({ name: 'noWrap', title: 'Body is the whole section (no container or heading)', type: 'boolean', group: 'design' }),
+  defineField({ name: 'sectionTag', title: 'HTML element', type: 'string', group: 'design', description: 'section (default), nav, div or dialog' }),
+  defineField({ name: 'baseClass', title: 'Section style', type: 'string', group: 'design', description: 'Replaces the default "section dx" classes.' }),
+  defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }], group: 'design' }),
 ])
 
 export const cardGridSection = section('cardGridSection', 'Card grid', [

@@ -5,7 +5,7 @@ import { SanityImage } from '../SanityImage'
 import { AccordionItem } from '../client/AccordionItem'
 import { Carousel } from '../client/Carousel'
 import { ParallaxImage } from '../client/Parallax'
-import { Flow, TeamList } from '../flow/Flow'
+import { Body, Flow, TeamList } from '../flow/Flow'
 import { Deco, SectionHead, Shell, titleId } from './Shell'
 import { getSettings, getTeam, getTestimonials } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
@@ -27,7 +27,7 @@ function Hero({ s, first }: { s: Section; first: boolean }) {
         <div className="pg-hero-copy">
           {s.eyebrow && <p className="kicker">{s.eyebrow}</p>}
           <h1 id="pg-title" className={s.longHeading ? 'is-long' : undefined}>
-            {s.h1}
+            {s.h1Rich?.length ? <Body value={s.h1Rich} /> : s.h1}
           </h1>
           {s.sub && <p className="pg-hero-sub">{s.sub}</p>}
           {!!s.ctas?.length && (
@@ -197,7 +197,7 @@ async function Accordion({ s }: { s: Section }) {
         <div className="accordion" data-accordion>
           {(s.items ?? []).map((q: any) => (
             <AccordionItem key={q._key} question={q.question}>
-              <RichText value={q.answer} />
+              <Body value={q.answer} />
             </AccordionItem>
           ))}
         </div>

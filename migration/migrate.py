@@ -248,13 +248,63 @@ def step_services(site, ctx):
     return muts
 
 
-STEPS = {'stubs': step_stubs, 'settings': step_settings, 'people': step_people, 'reviews': step_reviews, 'services': step_services}
+def step_routed(site, ctx, kind, paths):
+    """Hubs and pages: every top-level block of <main> becomes a section.
+
+    Keeps editor decisions: a document that only exists as a draft (unpublished in the Studio) is
+    written to its draft and stays unpublished, and `hidePage` is preserved.
+    """
+    muts = []
+    for path in paths:
+        s = site.soup(path)
+        _id = site.paths[path]
+        existing = api.query('{"pub": *[_id == $id][0]{hidePage}, "draft": defined(*[_id == $d][0]._id)}', {'id': _id, 'd': f'drafts.{_id}'})
+        before = len(ctx.warnings)
+        ctx.service_id = _id
+        ctx.page_dir = site.root / path.strip('/') if path != '/' else site.root
+        blocks = s.select('main > *') + s.select('body > dialog')  # dialogs (About profile) sit after <main>
+        sections = [x for x in (ctx.section(sec) for sec in blocks) if x]
+        h1 = s.find('h1')
+        doc = {'_id': _id, '_type': kind, 'title': text(h1) if h1 else text(s.find('title')).split('|')[0].strip(),
+               'slug': slug(slug_of(path)), 'sections': sections, 'seo': seo_of(s)}
+        if kind == 'page':
+            doc['template'], parent = PAGES[path]
+        else:
+            parent = None
+        if parent:
+            doc['parent'] = ref(f'hub-{parent}')
+        label = site.menu_labels.get(path)
+        if label:
+            doc['shortTitle'] = label
+        if (existing['pub'] or {}).get('hidePage'):
+            doc['hidePage'] = True
+        if existing['pub'] is None and existing['draft']:
+            doc['_id'] = f'drafts.{_id}'
+            print(f'  {path}: unpublished in the Studio, written as a draft only')
+        muts.append({'createOrReplace': doc})
+        for w in ctx.warnings[before:]:
+            print(f'  ! {path}: {w}')
+    muts = [{'createOrReplace': p} for p in ctx.prices] + muts
+    ctx.prices = []
+    return muts
+
+
+def step_hubs(site, ctx):
+    return step_routed(site, ctx, 'hub', [f'/{h}/' for h in HUBS if h != 'learning-page'])
+
+
+def step_pages(site, ctx):
+    return step_routed(site, ctx, 'page', [p for p in PAGES if p != '/neuro-blog/'])
+
+
+STEPS = {'stubs': step_stubs, 'settings': step_settings, 'people': step_people, 'reviews': step_reviews, 'services': step_services,
+         'hubs': step_hubs, 'pages': step_pages}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', default=str(pathlib.Path(__file__).resolve().parents[2] / 'refocus-hub'))
-    ap.add_argument('--only', default=','.join(STEPS))
+    ap.add_argument('--only', required=True, help='comma-separated steps: ' + ','.join(STEPS))
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--dump', action='store_true', help='write mutations to migration/out/*.json')
     args = ap.parse_args()

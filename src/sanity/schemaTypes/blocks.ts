@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
-import { BLOCK_STYLES, DECORATORS, ICONS, LIST_STYLES } from './objects'
+import { BLOCK_STYLES, DECORATORS, ICONS, LIST_STYLES, spanAnnotation } from './objects'
 
 /**
  * Custom blocks used inside section bodies ("flow"). Each one is a component of the site's design
@@ -7,7 +7,7 @@ import { BLOCK_STYLES, DECORATORS, ICONS, LIST_STYLES } from './objects'
  */
 
 const linkAnnotation = defineArrayMember({ type: 'link', name: 'link', title: 'Link' })
-const textBlock = defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation] } })
+const textBlock = defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation] } })
 
 export const textLink = defineType({
   name: 'textLink',
@@ -149,7 +149,7 @@ export const priceBox = defineType({
 const flowMembers = [
   textBlock,
   defineArrayMember({ type: 'imageWithAlt' }),
-  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox'].map((type) => defineArrayMember({ type })),
+  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox', 'group', 'video'].map((type) => defineArrayMember({ type })),
 ]
 
 export const flowColumn = defineType({ name: 'flowColumn', title: 'Column', type: 'array', of: flowMembers })
@@ -167,16 +167,48 @@ export const split = defineType({
   preview: { prepare: () => ({ title: 'Two columns' }) },
 })
 
+/**
+ * A generic element of the page design (a wrapper, card, link block, form field…). It keeps the
+ * original tag, CSS class and attributes so one-off layouts render exactly as designed, while the
+ * text, links and images inside stay editable. Phase 2 of the restyle replaces these with
+ * dedicated components.
+ */
 export const group = defineType({
   name: 'group',
-  title: 'Group (column)',
+  title: 'Group',
   type: 'object',
-  description: 'Wraps content in one column of a grid set by the section layout style.',
-  fields: [defineField({ name: 'className', title: 'Layout style', type: 'string' }), defineField({ name: 'body', type: 'flowColumn' })],
-  preview: { prepare: () => ({ title: 'Group' }) },
+  fields: [
+    defineField({ name: 'icon', title: 'Icon (for an svg element)', type: 'string', options: { list: ICONS } }),
+    defineField({ name: 'text', title: 'Text', type: 'text', rows: 2, description: 'Plain text content (used instead of Content for simple labels).' }),
+    defineField({ name: 'body', title: 'Content', type: 'flowColumn' }),
+    defineField({ name: 'link', title: 'Link (when the whole block is a link)', type: 'link' }),
+    defineField({ name: 'tag', title: 'HTML element', type: 'string', initialValue: 'div' }),
+    defineField({ name: 'className', title: 'Layout style', type: 'string' }),
+    defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }] }),
+  ],
+  preview: {
+    select: { tag: 'tag', cls: 'className', plain: 'text', rich: 'body.0.children.0.text', label: 'link.label' },
+    prepare: ({ tag, cls, plain, rich, label }) => ({ title: plain || rich || label || `${tag || 'div'}${cls ? `.${String(cls).split(' ')[0]}` : ''}`, subtitle: `${tag || 'div'}${cls ? ` · ${cls}` : ''}` }),
+  },
+})
+
+export const video = defineType({
+  name: 'video',
+  title: 'Video',
+  type: 'object',
+  fields: [
+    defineField({ name: 'sources', type: 'array', of: [defineArrayMember({ type: 'object', name: 'videoSource', fields: [
+      defineField({ name: 'file', type: 'file', options: { accept: 'video/mp4,video/webm' } }),
+      defineField({ name: 'media', title: 'Media query (e.g. (max-width: 760px))', type: 'string' }),
+    ] })] }),
+    defineField({ name: 'poster', type: 'image' }),
+    defineField({ name: 'className', title: 'Layout style', type: 'string' }),
+    defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }] }),
+  ],
+  preview: { select: { media: 'poster' }, prepare: ({ media }) => ({ title: 'Video', media }) },
 })
 
 /** Section body: text plus design-system blocks, including two-column splits. */
-export const flow = defineType({ name: 'flow', title: 'Section body', type: 'array', of: [...flowMembers, defineArrayMember({ type: 'split' }), defineArrayMember({ type: 'group' })] })
+export const flow = defineType({ name: 'flow', title: 'Section body', type: 'array', of: [...flowMembers, defineArrayMember({ type: 'split' })] })
 
-export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, flowColumn, split, group, flow]
+export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, flowColumn, split, group, video, flow]

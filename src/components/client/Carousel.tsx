@@ -99,7 +99,7 @@ export function Carousel({ children, label, autoplay = 0, className = 'carousel'
   }, [autoplay, go, index, maxIndex])
 
   return (
-    <div className={className} ref={root} aria-roledescription="carousel" aria-label={label}>
+    <div className={className} ref={root} aria-roledescription="carousel" aria-label={label} data-carousel="" data-managed="">
       <div
         className="carousel-track"
         tabIndex={0}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { LegacyBehaviors } from './client/LegacyBehaviors'
 import { RevealObserver } from './client/Reveal'
 import { breadcrumbLd, faqLd, JsonLd, peopleLd, postLd, serviceLd, websiteLd } from './JsonLd'
 import { PostTemplate } from './PostTemplate'
@@ -48,9 +49,13 @@ export async function RoutePage({ segments }: { segments: string[] }) {
 
   return (
     <>
-      {doc._type === 'post' ? <PostTemplate doc={doc} /> : <SectionRenderer sections={doc.sections} />}
+      {/* Template class for per-template legacy CSS (e.g. about.css); display: contents keeps layout unchanged. */}
+      <div className={`tpl-${doc._type === 'page' ? doc.template || 'standard' : doc._type}`} style={{ display: 'contents' }}>
+        {doc._type === 'post' ? <PostTemplate doc={doc} /> : <SectionRenderer sections={doc.sections} />}
+      </div>
       <JsonLd data={ld} />
       <RevealObserver />
+      <LegacyBehaviors />
     </>
   )
 }

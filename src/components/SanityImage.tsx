@@ -13,9 +13,11 @@ type Props = {
   fill?: boolean
   alt?: string
   style?: React.CSSProperties
+  /** Extra attributes kept from the static markup (data-*, aria-*, style…). */
+  extra?: Record<string, unknown>
 }
 
-export function SanityImage({ image, width, height, sizes, className, priority, fill, alt, style }: Props) {
+export function SanityImage({ image, width, height, sizes, className, priority, fill, alt, style, extra }: Props) {
   if (!image?.asset) return null
   const dims = imageDimensions(image)
   const w = width ?? dims.width
@@ -23,6 +25,7 @@ export function SanityImage({ image, width, height, sizes, className, priority, 
   let builder = urlFor(image).width(w)
   if (height) builder = builder.height(h).fit('crop')
   const src = builder.url()
-  const common = { src, alt: alt ?? image.alt ?? '', className, sizes, priority, style }
+  const { fetchPriority, style: extraStyle, ...rest } = (extra ?? {}) as { fetchPriority?: string; style?: React.CSSProperties }
+  const common = { ...rest, src, alt: alt ?? image.alt ?? '', className: className || undefined, sizes, priority: priority || fetchPriority === 'high', style: { ...extraStyle, ...style } }
   return fill ? <Image {...common} fill /> : <Image {...common} width={w} height={h} />
 }

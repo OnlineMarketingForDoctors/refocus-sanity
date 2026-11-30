@@ -1,13 +1,14 @@
 import 'server-only'
 import { cache } from 'react'
 import { sanityFetch } from './client'
+import { resolveTree } from './resolve'
 import { DOC_BY_PATH_QUERY, PATHS_QUERY, POSTS_QUERY, SETTINGS_QUERY, TEAM_QUERY, TESTIMONIALS_QUERY } from './queries'
 import type { RoutedDoc, SiteSettings } from '../types'
 
 export const getSettings = cache(async () => {
   const s = await sanityFetch<SiteSettings | null>({ query: SETTINGS_QUERY, tags: ['siteSettings'] })
   if (!s) throw new Error('Site settings document is missing in Sanity. Create it in /studio before building.')
-  return s
+  return resolveTree(s)
 })
 
 export const getPaths = () => sanityFetch<{ path: string }[]>({ query: PATHS_QUERY })
@@ -17,7 +18,8 @@ export const getDocByPath = cache(async (segments: string[]) => {
   const slug = segments.length ? segments[segments.length - 1] : 'home'
   const parent = segments.length > 1 ? segments[segments.length - 2] : ''
   if (segments.length > 2) return null
-  return sanityFetch<RoutedDoc | null>({ query: DOC_BY_PATH_QUERY, params: { slug, parent }, tags: ['page', 'hub', 'service', 'post'] })
+  const doc = await sanityFetch<RoutedDoc | null>({ query: DOC_BY_PATH_QUERY, params: { slug, parent }, tags: ['page', 'hub', 'service', 'post'] })
+  return resolveTree(doc)
 })
 
 export const getTestimonials = cache(() => sanityFetch<{ _id: string; author: string; quote: string; rating?: number; source?: string; tags?: string[] }[]>({ query: TESTIMONIALS_QUERY, tags: ['testimonial'] }))

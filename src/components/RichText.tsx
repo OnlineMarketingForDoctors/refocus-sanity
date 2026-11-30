@@ -2,6 +2,7 @@ import { PortableText, type PortableTextComponents } from 'next-sanity'
 import { CmsLink, Ctas, Icon } from './CmsLink'
 import { SanityImage } from './SanityImage'
 import type { RichText as RT } from '@/sanity/types'
+import { toProps } from '@/lib/attrs'
 
 /** Plain text of a block, used for heading ids and the table of contents. */
 export function blockText(value: unknown) {
@@ -20,6 +21,7 @@ export function slugify(value: unknown) {
 export const baseComponents: PortableTextComponents = {
   block: {
     normal: ({ children }) => <p>{children}</p>,
+    inline: ({ children }) => <>{children}</>,
     lead: ({ children }) => <p className="lede">{children}</p>,
     note: ({ children }) => <p className="dx-note">{children}</p>,
     small: ({ children }) => <p className="pg-small">{children}</p>,
@@ -49,9 +51,25 @@ export const baseComponents: PortableTextComponents = {
   marks: {
     link: ({ children, value }) => <CmsLink link={value}>{children}</CmsLink>,
     small: ({ children }) => <small>{children}</small>,
+    s: ({ children }) => <s>{children}</s>,
+    u: ({ children }) => <u>{children}</u>,
+    sup: ({ children }) => <sup>{children}</sup>,
+    sub: ({ children }) => <sub>{children}</sub>,
+    code: ({ children }) => <code>{children}</code>,
+    mark: ({ children }) => <mark>{children}</mark>,
+    span: ({ children, value }) => <span className={value?.className || undefined}>{children}</span>,
   },
   types: {
-    imageWithAlt: ({ value }) => <SanityImage image={value} width={1200} className="dx-single reveal-img" sizes="(min-width: 900px) 560px, 100vw" />,
+    imageWithAlt: ({ value }) => (
+      <SanityImage
+        image={value}
+        width={1600}
+        // Images migrated before class names were kept default to the content-column style.
+        className={value.className ?? 'dx-single reveal-img'}
+        sizes="(min-width: 900px) 760px, 100vw"
+        extra={toProps(value.attrs)}
+      />
+    ),
     textLink: ({ value }) => (
       <CmsLink link={value.link} className="text-link">
         {value.link?.label} <Icon id="i-right" />

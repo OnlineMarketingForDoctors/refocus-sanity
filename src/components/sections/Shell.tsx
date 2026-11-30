@@ -1,4 +1,6 @@
 import { RichText } from '../RichText'
+import { toProps } from '@/lib/attrs'
+import { Background, Body } from '../flow/Flow'
 import type { Section } from '@/sanity/types'
 
 /* The static site's decorative wave artwork (design system, not content). */
@@ -32,21 +34,33 @@ export function SectionHead({ s, className }: { s: Section; className?: string }
       {s.eyebrow && <p className="kicker">{s.eyebrow}</p>}
       {s.heading && <H id={titleId(s)}>{s.heading}</H>}
       {s.lede && <p className="lede">{s.lede}</p>}
-      <RichText value={s.headBody} />
+      <Body value={s.headBody} />
     </div>
   )
 }
 
 /** Standard content section wrapper: `section.section.dx.{layoutClass}` with optional waves and a head. */
 export function Shell({ s, children, defaultClass = '' }: { s: Section; children: React.ReactNode; defaultClass?: string }) {
-  const cls = ['section', 'dx', s.layoutClass || defaultClass, isDark(s) ? 'on-dark' : ''].filter(Boolean).join(' ')
+  if (s.noWrap) {
+    // A one-off block kept whole: its body is the entire element, container and heading included.
+    const Tag = (s.sectionTag || 'section') as 'section'
+    return (
+      <Tag className={s.baseClass || undefined} {...toProps(s.attrs)}>
+        {children}
+      </Tag>
+    )
+  }
+  const cls = [s.baseClass ?? 'section dx', s.layoutClass || defaultClass, isDark(s) ? 'on-dark' : ''].filter(Boolean).join(' ')
+  const Tag = (s.sectionTag || 'section') as 'section'
+  const label = s.attrs?.length ? toProps(s.attrs) : s.heading ? { 'aria-labelledby': titleId(s) } : { 'aria-label': s.eyebrow || 'Section' }
   return (
-    <section className={cls} id={s.anchorId || undefined} {...(s.heading ? { 'aria-labelledby': titleId(s) } : { 'aria-label': s.eyebrow || 'Section' })}>
+    <Tag className={cls} id={s.anchorId || undefined} {...label}>
       <Deco kind={s.decoration} top={s.decorationTop} />
+      <Background value={s.background} />
       <div className={s.wrapClass ? `wrap ${s.wrapClass}` : 'wrap'}>
         <SectionHead s={s} />
         {children}
       </div>
-    </section>
+    </Tag>
   )
 }
