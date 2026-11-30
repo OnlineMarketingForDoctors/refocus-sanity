@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // The site stays out of search engines until launch. vercel.json sends the same header on Vercel;
   // this covers `next start` and any other host. Remove both together at launch.
   async headers() {
-    return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+    return [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
   },
 }
 
