@@ -44,7 +44,7 @@ export const heroSection = section('heroSection', 'Hero', [
 ], { variants: ['fullBleed', 'homeVideo'] })
 
 export const richTextSection = section('richTextSection', 'Content', [
-  defineField({ name: 'headBody', title: 'Extra content under the heading', type: 'richText' }),
+  defineField({ name: 'headBody', title: 'Extra content under the heading', type: 'richText', hidden: ({ parent }) => Boolean(parent?.baseClass || parent?.noWrap) }),
   defineField({
     name: 'body', type: 'flow',
     description: 'All of this section’s text, images and buttons. One-off layouts keep their heading here too.',
