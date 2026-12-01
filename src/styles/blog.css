@@ -22,3 +22,17 @@
   .ar-author { grid-template-columns: 1fr; padding: 22px; }
   .ar-author-photo { width: 80px; height: 80px; }
 }
+
+/* Article tables (comparison tables migrated from the live blog). */
+.ar-table-wrap { margin: 1.8em 0; overflow-x: auto; border-radius: var(--r-md, 20px); box-shadow: var(--shadow-soft); background: #fff; }
+.ar-table { width: 100%; border-collapse: collapse; font-size: 0.98rem; line-height: 1.55; }
+.ar-table caption { caption-side: bottom; padding: 12px 18px; text-align: left; font-size: 0.85rem; color: var(--ink-soft); }
+.ar-table th, .ar-table td { padding: 16px 20px; vertical-align: top; text-align: left; border-bottom: 1px solid rgba(0, 19, 49, 0.08); }
+.ar-table th { background: var(--navy); color: #fff; font-weight: 800; font-size: 0.95rem; }
+.ar-table th p, .ar-table td p { margin: 0 0 0.5em; }
+.ar-table th p:last-child, .ar-table td p:last-child { margin-bottom: 0; }
+.ar-table tr:last-child td { border-bottom: 0; }
+.ar-table td + td, .ar-table th + th { border-left: 1px solid rgba(0, 19, 49, 0.08); }
+.ar-table ul { margin: 0; padding-left: 1.1em; }
+.ar-table li { margin: 0.2em 0; }
+@media (max-width: 640px) { .ar-table th, .ar-table td { padding: 12px 14px; font-size: 0.92rem; } }

@@ -216,6 +216,39 @@ const articleComponents = {
         <RichText value={value.body} components={articleComponents as any} />
       </aside>
     ),
+    articleTable: ({ value }: any) => {
+      const rows: any[] = value.rows ?? []
+      const head = value.headerRow !== false && rows.length > 1 ? rows[0] : null
+      const bodyRows = head ? rows.slice(1) : rows
+      const cell = (c: any) => <RichText value={c.body} components={articleComponents as any} />
+      return (
+        <div className="ar-table-wrap">
+          <table className="ar-table">
+            {value.caption && <caption>{value.caption}</caption>}
+            {head && (
+              <thead>
+                <tr>
+                  {(head.cells ?? []).map((c: any) => (
+                    <th key={c._key} scope="col">
+                      {cell(c)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {bodyRows.map((r: any) => (
+                <tr key={r._key}>
+                  {(r.cells ?? []).map((c: any) => (
+                    <td key={c._key}>{cell(c)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    },
     pullQuote: ({ value }: any) => (
       <blockquote className="ar-quote">
         <p>{value.text}</p>

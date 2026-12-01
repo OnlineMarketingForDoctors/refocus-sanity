@@ -143,11 +143,28 @@ export const postBody = defineType({
   of: [
     defineArrayMember({
       type: 'block',
-      styles: [{ title: 'Normal', value: 'normal' }, { title: 'Lead paragraph', value: 'lead' }, { title: 'H2', value: 'h2' }, { title: 'H3', value: 'h3' }, { title: 'Quote', value: 'blockquote' }],
+      styles: [{ title: 'Normal', value: 'normal' }, { title: 'Lead paragraph', value: 'lead' }, { title: 'H2', value: 'h2' }, { title: 'H3', value: 'h3' }, { title: 'H4', value: 'h4' }, { title: 'Quote', value: 'blockquote' }],
       lists: [{ title: 'Bullet', value: 'bullet' }, { title: 'Ticks', value: 'check' }, { title: 'Numbered', value: 'number' }],
       marks: { annotations: [linkAnnotation] },
     }),
     defineArrayMember({ type: 'imageWithAlt', title: 'Figure' }),
+    defineArrayMember({
+      type: 'object', name: 'articleTable', title: 'Table',
+      fields: [
+        defineField({ name: 'caption', type: 'string' }),
+        defineField({ name: 'headerRow', title: 'First row is a header', type: 'boolean', initialValue: true }),
+        defineField({ name: 'rows', type: 'array', of: [defineArrayMember({
+          type: 'object', name: 'tableRow2', title: 'Row',
+          fields: [defineField({ name: 'cells', type: 'array', of: [defineArrayMember({
+            type: 'object', name: 'tableCell', title: 'Cell',
+            fields: [defineField({ name: 'body', type: 'array', of: [defineArrayMember({ type: 'block', styles: [{ title: 'Normal', value: 'normal' }], lists: [{ title: 'Bullet', value: 'bullet' }, { title: 'Numbered', value: 'number' }], marks: { annotations: [linkAnnotation] } })] })],
+            preview: { select: { t: 'body.0.children.0.text' }, prepare: ({ t }) => ({ title: t || 'Cell' }) },
+          })] })],
+          preview: { select: { a: 'cells.0.body.0.children.0.text', b: 'cells.1.body.0.children.0.text' }, prepare: ({ a, b }) => ({ title: [a, b].filter(Boolean).join(' | ') || 'Row' }) },
+        })] }),
+      ],
+      preview: { select: { rows: 'rows', a: 'rows.0.cells.0.body.0.children.0.text' }, prepare: ({ rows, a }) => ({ title: `Table: ${a ?? ''}`, subtitle: `${rows?.length ?? 0} rows` }) },
+    }),
     defineArrayMember({
       type: 'object', name: 'callout', title: 'Callout',
       fields: [
