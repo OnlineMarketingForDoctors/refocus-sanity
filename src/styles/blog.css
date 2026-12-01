@@ -1,0 +1,24 @@
+/* "About the author" box at the end of blog posts. Uses the static site's tokens and article styles. */
+.ar-author {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 22px;
+  align-items: start;
+  margin: 3em 0 0;
+  padding: 26px 28px;
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  border-left: 4px solid var(--turquoise);
+}
+.ar-author .ar-k { color: var(--turquoise); margin-bottom: 8px; }
+.ar-author-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center top; }
+.ar-author-name { margin: 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; color: var(--navy); }
+.ar-author-role { margin: 6px 0 0; font-weight: 700; font-size: 0.92rem; line-height: 1.45; color: var(--raspberry-dark); }
+.ar-author-creds { margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+.ar-author-bio { margin: 12px 0 14px; color: var(--ink-soft); }
+.ar-author + .ar-foot { margin-top: 2em; }
+@media (max-width: 560px) {
+  .ar-author { grid-template-columns: 1fr; padding: 22px; }
+  .ar-author-photo { width: 80px; height: 80px; }
+}

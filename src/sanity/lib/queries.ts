@@ -43,7 +43,7 @@ const FLOW = `[]{ ${FLOW_MEMBER}, _type == "split" => { ..., media[]{ ${FLOW_MEM
 
 const CARD_DOC = `{ _id, _type, title, shortTitle, summary, icon, hidePage, "path": select(hidePage == true => null, ${PATH}), cardImage${IMAGE} }`
 
-const PERSON = `{ _id, name, role, credentials, shortBio, bio${RICH}, team, tags, photo${IMAGE}, sameAs }`
+const PERSON = `{ _id, name, role, credentials, shortBio, bio${RICH}, team, tags, photo${IMAGE}, sameAs, profileLink${LINK} }`
 
 const PRICE = `{ _id, name, price, priceText, wasPrice, note, includes }`
 
@@ -88,6 +88,7 @@ export const SECTIONS = `sections[]{
 
 export const SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   ...,
+  postDefaultAuthor->${PERSON},
   logo${IMAGE},
   logoLight${IMAGE},
   favicon${IMAGE},

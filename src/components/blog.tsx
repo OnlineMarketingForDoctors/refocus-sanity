@@ -238,6 +238,29 @@ const articleComponents = {
   },
 }
 
+function AuthorBox({ person, heading }: { person: any; heading?: string }) {
+  if (!person?.name) return null
+  return (
+    <aside className="ar-author" aria-labelledby="author-name">
+      {person.photo?.asset && <SanityImage image={person.photo} width={240} height={240} alt={person.name} className="ar-author-photo" sizes="96px" />}
+      <div>
+        <p className="ar-k">{heading || 'About the author'}</p>
+        <p className="ar-author-name" id="author-name">
+          {person.name}
+        </p>
+        {person.role && <p className="ar-author-role">{person.role}</p>}
+        {person.credentials && <p className="ar-author-creds">{person.credentials}</p>}
+        {person.shortBio && <p className="ar-author-bio">{person.shortBio}</p>}
+        {person.profileLink?.href && (
+          <CmsLink link={person.profileLink} className="text-link">
+            {person.profileLink.label || 'Read full profile'} <Icon id="i-right" />
+          </CmsLink>
+        )}
+      </div>
+    </aside>
+  )
+}
+
 function Share({ url, title }: { url: string; title: string }) {
   const u = encodeURIComponent(url)
   const t = encodeURIComponent(title)
@@ -360,6 +383,7 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
           </aside>
           <article className="ar-body">
             <RichText value={doc.body} components={articleComponents as any} />
+            <AuthorBox person={doc.author} heading={settings.postAuthorHeading} />
             <footer className="ar-foot">
               {!!settings.postDisclaimer?.length && (
                 <RichText value={settings.postDisclaimer} components={{ block: { normal: ({ children }: any) => <p className="ar-disclaimer">{children}</p> } } as any} />

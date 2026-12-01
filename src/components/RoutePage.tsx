@@ -39,6 +39,11 @@ export async function RoutePage({ segments }: { segments: string[] }) {
   if (!doc) notFound()
   const settings = await getSettings()
 
+  // Posts without their own author use the blog's default author (byline, author box, structured data).
+  if (doc._type === 'post' && !doc.author && (settings as Record<string, unknown>).postDefaultAuthor) {
+    doc.author = (settings as Record<string, unknown>).postDefaultAuthor
+  }
+
   const ld: Record<string, unknown>[] = []
   if (doc.path === '/') ld.push(websiteLd(settings))
   else ld.push(breadcrumbLd(crumbs(doc)))
