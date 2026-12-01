@@ -134,6 +134,7 @@ export const page = defineType({
   groups,
   fields: [
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
+    defineField({ name: 'shortTitle', title: 'Short name (menu, breadcrumbs)', type: 'string', group: 'content' }),
     slugField,
     parentField,
     defineField({
