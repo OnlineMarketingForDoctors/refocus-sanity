@@ -1,11 +1,12 @@
 /**
  * Report fields stored in documents that the schema does not define (the Studio shows these as
- * "Unknown field found"). Run: npx sanity exec migration/unknown-fields.ts --with-user-token
+ * "Unknown field found"), and references whose weak/strong setting differs from the schema
+ * ("Reference strength mismatch"). Run: npx sanity exec migration/unknown-fields.ts --with-user-token
  */
 import { getCliClient } from 'sanity/cli'
 import { schemaTypes } from '../src/sanity/schemaTypes'
 
-type T = { name: string; type?: string; fields?: T[]; of?: T[]; to?: unknown }
+type T = { name: string; type?: string; fields?: T[]; of?: T[]; to?: unknown; weak?: boolean }
 const byName = new Map<string, T>((schemaTypes as unknown as T[]).map((t) => [t.name, t]))
 const BUILTIN_IMAGE = ['asset', 'crop', 'hotspot', 'media']
 const BUILTIN_FILE = ['asset', 'media']
@@ -22,6 +23,10 @@ function fieldsOf(t?: T): T[] | undefined {
 }
 
 const problems = new Map<string, number>()
+function report(key: string, doc: string, path: string) {
+  problems.set(key, (problems.get(key) ?? 0) + 1)
+  if ((problems.get(key) ?? 0) === 1) console.log(`reference strength mismatch: ${key}  (first in ${doc} at ${path})`)
+}
 function check(value: unknown, type: T | undefined, path: string, doc: string) {
   if (!value || typeof value !== 'object') return
   if (Array.isArray(value)) {
@@ -30,7 +35,12 @@ function check(value: unknown, type: T | undefined, path: string, doc: string) {
       if (!item || typeof item !== 'object') continue
       const tname = item._type as string | undefined
       const member = members.find((m) => m.name === tname || m.type === tname) ?? (tname ? byName.get(tname) : undefined)
-      if (tname === 'block' || tname === 'reference' || tname === 'span') continue
+      if (tname === 'reference' || (!tname && item._ref)) {
+        const ref = members.find((m) => m.type === 'reference')
+        if (ref && Boolean(item._weak) !== Boolean(ref.weak)) report(`strength:${path}`, doc, path)
+        continue
+      }
+      if (tname === 'block' || tname === 'span') continue
       check(item, member, `${path}[]`, doc)
     }
     return
@@ -46,6 +56,10 @@ function check(value: unknown, type: T | undefined, path: string, doc: string) {
   for (const [k, v] of Object.entries(obj)) {
     if (k.startsWith('_')) continue
     const f = fields.find((x) => x.name === k)
+    if (f?.type === 'reference' && v && typeof v === 'object' && Boolean((v as { _weak?: boolean })._weak) !== Boolean(f.weak)) {
+      report(`strength:${path}.${k}`, doc, `${path}.${k}`)
+      continue
+    }
     if (!f) {
       const key = `${String(obj._type ?? t?.name)}.${k}`
       problems.set(key, (problems.get(key) ?? 0) + 1)
@@ -60,6 +74,6 @@ async function main() {
   const client = getCliClient({ apiVersion: '2025-01-01' })
   const docs = await client.fetch<Record<string, unknown>[]>(`*[!(_type match "sanity.*") && !(_type match "system.*")]`, {}, { perspective: 'raw' })
   for (const d of docs) check(d, byName.get(d._type as string), d._type as string, d._id as string)
-  console.log(problems.size ? `${problems.size} unknown field kinds` : 'no unknown fields')
+  console.log(problems.size ? `${problems.size} problem kinds` : 'no unknown fields or reference mismatches')
 }
 main()

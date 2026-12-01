@@ -250,7 +250,7 @@ export const post = defineType({
     defineField({ name: 'publishedAt', type: 'datetime', group: 'content', validation: (r) => r.required() }),
     defineField({ name: 'updatedAt', type: 'datetime', group: 'content' }),
     defineField({ name: 'body', type: 'postBody', group: 'content', description: 'The table of contents is built from the H2 headings.' }),
-    defineField({ name: 'related', type: 'array', of: [{ type: 'reference', to: [{ type: 'post' }, { type: 'service' }] }], group: 'content', validation: (r) => r.max(3) }),
+    defineField({ name: 'related', type: 'array', of: [{ type: 'reference', weak: true, to: [{ type: 'post' }, { type: 'service' }] }], group: 'content', validation: (r) => r.max(3) }),
     seoField,
   ],
   orderings: [{ title: 'Newest', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
