@@ -45,7 +45,10 @@ export const heroSection = section('heroSection', 'Hero', [
 
 export const richTextSection = section('richTextSection', 'Content', [
   defineField({ name: 'headBody', title: 'Extra content under the heading', type: 'richText' }),
-  defineField({ name: 'body', type: 'flow' }),
+  defineField({
+    name: 'body', type: 'flow',
+    description: 'All of this section’s text, images and buttons. One-off layouts keep their heading here too.',
+  }),
   defineField({ name: 'wrapClass', title: 'Container layout style', type: 'string', group: 'design' }),
   defineField({ name: 'background', title: 'Background and decoration (before the container)', type: 'flowColumn', group: 'design' }),
   defineField({ name: 'noWrap', title: 'Body is the whole section (no container or heading)', type: 'boolean', group: 'design' }),

@@ -207,18 +207,24 @@ export function humanizeClass(cls?: string) {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : ''
 }
 
+/**
+ * Sections imported as one-off layouts (a section style set in `baseClass`) keep their heading and
+ * text inside the Body, so the standard heading fields would do nothing useful there: hide them.
+ */
+const oneOff = ({ parent }: { parent?: { baseClass?: string; noWrap?: boolean } }) => Boolean(parent?.baseClass || parent?.noWrap)
+
 export const sectionBaseFields = [
   defineField({ name: 'label', title: 'Studio label', type: 'string', group: 'content', description: 'Only shown here in the Studio, to tell sections apart. Not shown on the website.' }),
-  defineField({ name: 'eyebrow', title: 'Eyebrow (kicker)', type: 'string', group: 'content' }),
-  defineField({ name: 'heading', type: 'string', group: 'content' }),
-  defineField({ name: 'headingLevel', type: 'string', initialValue: 'h2', options: { list: ['h2', 'h3'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
-  defineField({ name: 'lede', type: 'text', rows: 3, group: 'content' }),
+  defineField({ hidden: oneOff, name: 'eyebrow', title: 'Eyebrow (kicker)', type: 'string', group: 'content' }),
+  defineField({ hidden: oneOff, name: 'heading', type: 'string', group: 'content' }),
+  defineField({ hidden: oneOff, name: 'headingLevel', type: 'string', initialValue: 'h2', options: { list: ['h2', 'h3'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
+  defineField({ hidden: oneOff, name: 'lede', type: 'text', rows: 3, group: 'content' }),
   defineField({ name: 'anchorId', title: 'Anchor ID', type: 'string', description: 'For in-page links, e.g. "start" makes /page/#start jump here.', group: 'design' }),
-  defineField({ name: 'theme', type: 'string', initialValue: 'light', options: { list: ['light', 'wash', 'navy', 'blush'] }, group: 'design' }),
-  defineField({ name: 'decoration', type: 'string', initialValue: 'none', options: { list: ['none', 'waves-left', 'waves-right', 'waves-corner'] }, group: 'design' }),
-  defineField({ name: 'align', type: 'string', initialValue: 'left', options: { list: ['left', 'center'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
+  defineField({ hidden: oneOff, name: 'theme', type: 'string', initialValue: 'light', options: { list: ['light', 'wash', 'navy', 'blush'] }, group: 'design' }),
+  defineField({ hidden: oneOff, name: 'decoration', type: 'string', initialValue: 'none', options: { list: ['none', 'waves-left', 'waves-right', 'waves-corner'] }, group: 'design' }),
+  defineField({ hidden: oneOff, name: 'align', type: 'string', initialValue: 'left', options: { list: ['left', 'center'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
   defineField({ name: 'decorationTop', title: 'Decoration offset from top', type: 'string', initialValue: '60px', group: 'design', hidden: ({ parent }) => !parent?.decoration || parent.decoration === 'none' }),
-  defineField({ name: 'layoutClass', title: 'Layout style', type: 'string', group: 'design', description: 'CSS hook that picks the section layout (e.g. "dx-signs"). Change only if you know the effect.' }),
+  defineField({ hidden: oneOff, name: 'layoutClass', title: 'Layout style', type: 'string', group: 'design', description: 'CSS hook that picks the section layout (e.g. "dx-signs"). Change only if you know the effect.' }),
 ]
 export const sectionGroups = [{ name: 'content', title: 'Content', default: true }, { name: 'design', title: 'Design' }]
 
