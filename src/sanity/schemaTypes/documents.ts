@@ -1,4 +1,6 @@
+import { createElement } from 'react'
 import { defineArrayMember, defineField, defineType, type SlugValidationContext } from 'sanity'
+import { urlFor } from '../lib/image'
 import { sectionsField } from './sections'
 
 const ROUTED = ['page', 'hub', 'service', 'post']
@@ -60,12 +62,23 @@ type Img = { asset?: unknown } | undefined
 const firstImage = (sel: Record<string, unknown>) =>
   Object.keys(HERO_IMAGE_PATHS).map((k) => sel[k] as Img).find((v) => v && typeof v === 'object' && v.asset)
 
+/** Studio list thumbnail: hero images are wide with the subject on the right, so anchor the crop to the right edge. */
+const rightThumb = (img: Img) =>
+  img?.asset
+    ? () =>
+        createElement('img', {
+          src: urlFor(img as never).width(240).height(120).fit('max').url(),
+          alt: '',
+          style: { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center' },
+        })
+    : undefined
+
 const routedPreview = {
   select: { title: 'title', slug: 'slug.current', parent: 'parent.slug.current', ...HERO_IMAGE_PATHS },
   prepare: (sel: Record<string, unknown> & { title?: string; slug?: string; parent?: string }) => ({
     title: sel.title,
     subtitle: sel.slug === 'home' ? '/' : `/${sel.parent ? `${sel.parent}/` : ''}${sel.slug ?? ''}/`,
-    media: firstImage(sel) as never,
+    media: rightThumb(firstImage(sel)) as never,
   }),
 }
 
@@ -240,7 +253,7 @@ export const post = defineType({
   orderings: [{ title: 'Newest', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
   preview: {
     select: { title: 'title', date: 'publishedAt', hero: 'heroImage', cover: 'coverImage' },
-    prepare: ({ title, date, hero, cover }) => ({ title, subtitle: date ? String(date).slice(0, 10) : '', media: (hero?.asset ? hero : cover) as never }),
+    prepare: ({ title, date, hero, cover }) => ({ title, subtitle: date ? String(date).slice(0, 10) : '', media: rightThumb(hero?.asset ? hero : cover) as never }),
   },
 })
 
