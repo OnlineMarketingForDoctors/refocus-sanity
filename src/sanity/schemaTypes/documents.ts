@@ -45,11 +45,27 @@ const groups = [
   { name: 'settings', title: 'URL & menu' },
   { name: 'seo', title: 'SEO' },
 ]
+/** Places a page's hero image can be, in order: hero section, one-off hero body, hero video poster, card image. */
+const HERO_IMAGE_PATHS = {
+  img0: 'sections.0.image',
+  img1: 'sections.0.body.0',
+  img2: 'sections.0.body.0.body.0',
+  img3: 'sections.0.body.0.body.0.poster',
+  img4: 'sections.0.background.0',
+  img5: 'heroImage',
+  img6: 'coverImage',
+  img7: 'cardImage',
+}
+type Img = { asset?: unknown } | undefined
+const firstImage = (sel: Record<string, unknown>) =>
+  Object.keys(HERO_IMAGE_PATHS).map((k) => sel[k] as Img).find((v) => v && typeof v === 'object' && v.asset)
+
 const routedPreview = {
-  select: { title: 'title', slug: 'slug.current', parent: 'parent.slug.current' },
-  prepare: ({ title, slug, parent }: { title?: string; slug?: string; parent?: string }) => ({
-    title,
-    subtitle: slug === 'home' ? '/' : `/${parent ? `${parent}/` : ''}${slug ?? ''}/`,
+  select: { title: 'title', slug: 'slug.current', parent: 'parent.slug.current', ...HERO_IMAGE_PATHS },
+  prepare: (sel: Record<string, unknown> & { title?: string; slug?: string; parent?: string }) => ({
+    title: sel.title,
+    subtitle: sel.slug === 'home' ? '/' : `/${sel.parent ? `${sel.parent}/` : ''}${sel.slug ?? ''}/`,
+    media: firstImage(sel) as never,
   }),
 }
 
@@ -222,7 +238,10 @@ export const post = defineType({
     seoField,
   ],
   orderings: [{ title: 'Newest', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
-  preview: { select: { title: 'title', subtitle: 'publishedAt', media: 'coverImage' } },
+  preview: {
+    select: { title: 'title', date: 'publishedAt', hero: 'heroImage', cover: 'coverImage' },
+    prepare: ({ title, date, hero, cover }) => ({ title, subtitle: date ? String(date).slice(0, 10) : '', media: (hero?.asset ? hero : cover) as never }),
+  },
 })
 
 export const person = defineType({
