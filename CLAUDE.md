@@ -30,6 +30,10 @@ Push every change straight to `main`.
 
 One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub | service | post`. A document's URL is `/{parent.slug}/{slug}/`, or `/{slug}/` without a parent; `hub` on a service is its category and does not change the URL. The home page is the `page` with slug `home`. A `page` or `hub` with `hidePage` on is a URL folder only: its own URL returns 404, it is left out of the build, breadcrumbs skip it and internal links to it render as plain text, while its children keep their URLs. Use it instead of Unpublish for a parent page (the Care hub, `/care-main-page/`, is hidden this way); unpublishing a parent breaks its children's URLs. Keep `PATH` in `src/sanity/lib/queries.ts` and `isPathUnique` in `src/sanity/schemaTypes/documents.ts` in sync.
 
+## Breadcrumbs
+
+Every page but the home page shows a breadcrumb trail (`src/components/Breadcrumbs.tsx`) in small type at the bottom of its hero: Home › parent page (or the category hub, when the parent is hidden) › page. It is built in `crumbs()` in `src/components/RoutePage.tsx`, the same trail as the BreadcrumbList JSON-LD, so the two always match. A step's name is the page's "Name in breadcrumbs" (`breadcrumbTitle`), else its short name, else its title. One-off heroes (About) get the trail appended to their `*-hero-copy` group at render time; legal pages show it in their heading band; posts show Home › Neuro Blog › topic in their meta bar; category pages show Home › Neuro Blog › topic. A page's "Hide breadcrumbs" setting hides the visible trail only.
+
 ## Redirects
 
 Redirects are `redirect` documents in the Studio (from, to, permanent). `next.config.ts` loads them at build time, so they run in Vercel's routing layer as one-hop 308s before any page; the build fails if they cannot be loaded. Publishing a redirect needs a redeploy to take effect. The migration plan's section 3 (32 rules, including the `/2026/:path*` date archives) is in `migration/launch_plan.py`.

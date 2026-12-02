@@ -28,15 +28,22 @@ export async function routeMetadata(segments: string[]): Promise<Metadata> {
   }
 }
 
-/** Pages that show the visible breadcrumb trail in their hero (being rolled out page by page). */
-const VISIBLE_CRUMBS = new Set(['/diagnosis-main-page/child-adolescent-autism-asd/'])
-
 type CrumbSource = { title?: string; shortTitle?: string; breadcrumbTitle?: string }
 const crumbName = (d: CrumbSource) => d.breadcrumbTitle || d.shortTitle || d.title || ''
 
-/** Home › parent (or category hub) › page. Used for the BreadcrumbList structured data and the visible trail. */
-export function crumbs(doc: RoutedDoc) {
+/**
+ * Home › parent (or category hub) › page; for a post, Home › Neuro blog › its first topic › post.
+ * Used for the BreadcrumbList structured data and the visible trail.
+ */
+export function crumbs(doc: RoutedDoc, blogPath = '/neuro-blog/') {
   const list = [{ name: 'Home', path: '/' }]
+  if (doc._type === 'post') {
+    list.push({ name: 'Neuro Blog', path: blogPath })
+    const topic = doc.categories?.[0]
+    if (topic?.slug) list.push({ name: topic.title, path: `/category/${topic.slug}/` })
+    list.push({ name: doc.title ?? '', path: doc.path })
+    return list
+  }
   // A hidden parent (a URL folder with no page of its own) is skipped in favour of the category hub.
   const visible = <T extends { hidePage?: boolean }>(p?: T) => (p && !p.hidePage ? p : undefined)
   const parent = visible(doc.parent) ?? visible(doc.hub)
@@ -55,8 +62,10 @@ export async function RoutePage({ segments }: { segments: string[] }) {
     doc.author = (settings as Record<string, unknown>).postDefaultAuthor
   }
 
-  const trail = doc.path === '/' ? [] : crumbs(doc)
-  const visibleTrail = !doc.hideBreadcrumbs && VISIBLE_CRUMBS.has(doc.path) ? trail : undefined
+  const blogPath = (await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/'
+  const trail = doc.path === '/' ? [] : crumbs(doc, blogPath)
+  // Shown at the bottom of the hero on every page but the home page (a post shows it in its meta bar).
+  const visibleTrail = !doc.hideBreadcrumbs && trail.length ? trail : undefined
   const ld: Record<string, unknown>[] = []
   if (doc.path === '/') ld.push(websiteLd(settings))
   else ld.push(breadcrumbLd(trail))
@@ -71,9 +80,9 @@ export async function RoutePage({ segments }: { segments: string[] }) {
       {/* Template class for per-template legacy CSS (e.g. about.css); display: contents keeps layout unchanged. */}
       <div className={`tpl-${doc._type === 'page' ? doc.template || 'standard' : doc._type}`} style={{ display: 'contents' }}>
         {doc._type === 'post' ? (
-          <PostTemplate doc={doc} blogPath={(await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/'} SectionRenderer={SectionRenderer} />
+          <PostTemplate doc={doc} blogPath={blogPath} SectionRenderer={SectionRenderer} />
         ) : doc._type === 'page' && doc.template === 'legal' ? (
-          <LegalTemplate doc={doc}>
+          <LegalTemplate doc={doc} crumbs={visibleTrail}>
             <SectionRenderer sections={doc.sections} />
           </LegalTemplate>
         ) : (

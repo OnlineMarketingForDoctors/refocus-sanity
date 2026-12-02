@@ -59,3 +59,4 @@
 .pg-crumbs li + li::before { content: "/"; margin: 0 10px; color: rgba(255, 255, 255, 0.4); }
 .pg-crumbs a { color: rgba(255, 255, 255, 0.86); font-weight: 600; text-decoration: none; transition: color 0.2s; }
 .pg-crumbs a:hover, .pg-crumbs a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.lg-hero .pg-crumbs { margin-top: 28px; }

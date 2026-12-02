@@ -54,24 +54,25 @@ export default async function CategoryPage({ params }: Props) {
   const sections: Section[] = (blog?.sections ?? [])
     .filter((s) => !(s._type === 'postFeedSection' && s.variant === 'featured'))
     .map((s) => {
-      if (s._type === 'heroSection') return { ...s, eyebrow: 'Neuro blog', h1: heading, h1Rich: undefined, sub: category.description || s.sub, ctas: [] }
+      if (s._type === 'heroSection') return { ...s, eyebrow: 'Neuro Blog', h1: heading, h1Rich: undefined, sub: category.description || s.sub, ctas: [] }
       if (s._type === 'postFeedSection' && s.variant !== 'featured')
         return { ...s, source: 'category', category: { _id: category._id, title: category.title }, skip: 0, activeCategory: category.slug, heading: `All ${category.title} articles`, emptyText: s.emptyText || 'No articles in this topic yet.' }
       return s
     })
   const path = `/category/${category.slug}/`
+  const trail = [
+    { name: 'Home', path: '/' },
+    { name: 'Neuro Blog', path: blogPath },
+    { name: category.title, path },
+  ]
   return (
     <>
       <div className="tpl-blogIndex" style={{ display: 'contents' }}>
-        <SectionRenderer sections={sections} />
+        <SectionRenderer sections={sections} crumbs={trail} />
       </div>
       <JsonLd
         data={[
-          breadcrumbLd([
-            { name: 'Home', path: '/' },
-            { name: blog?.shortTitle || 'Neuro blog', path: blogPath },
-            { name: category.title, path },
-          ]),
+          breadcrumbLd(trail),
           { '@type': 'CollectionPage', name: heading, url: abs(path), description: category.description },
         ]}
       />

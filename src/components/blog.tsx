@@ -1,3 +1,4 @@
+import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { CmsLink, CtaLink, Icon } from './CmsLink'
 import { RichText, blockText, slugify } from './RichText'
 import { SanityImage } from './SanityImage'
@@ -359,11 +360,11 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
           <nav className="ar-crumbs" aria-label="Breadcrumb">
             <a href="/">Home</a>
             <span aria-hidden="true">/</span>
-            <a href={blogPath}>Neuro blog</a>
+            <a href={blogPath}>Neuro Blog</a>
             {category && (
               <>
                 <span aria-hidden="true">/</span>
-                <a href={`${blogPath}?topic=${encodeURIComponent(category.title)}`}>{category.title}</a>
+                <a href={category.slug ? `/category/${category.slug}/` : `${blogPath}?topic=${encodeURIComponent(category.title)}`}>{category.title}</a>
               </>
             )}
           </nav>
@@ -456,7 +457,7 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
 const legalDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 
 /** Policies, terms and simple text pages: a navy heading band, then the text in the article style. */
-export function LegalTemplate({ doc, children }: { doc: RoutedDoc; children?: React.ReactNode }) {
+export function LegalTemplate({ doc, crumbs, children }: { doc: RoutedDoc; crumbs?: Crumb[]; children?: React.ReactNode }) {
   return (
     <>
       <section className="lg-hero on-dark" aria-labelledby="pg-title">
@@ -468,6 +469,7 @@ export function LegalTemplate({ doc, children }: { doc: RoutedDoc; children?: Re
               Last updated <time dateTime={doc.lastUpdated}>{legalDate(doc.lastUpdated)}</time>
             </p>
           )}
+          <Breadcrumbs crumbs={crumbs} />
         </div>
       </section>
       {!!doc.body?.length && (

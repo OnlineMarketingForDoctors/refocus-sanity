@@ -5,6 +5,7 @@ import { baseComponents, RichText } from '../RichText'
 import { SanityImage } from '../SanityImage'
 import { Steps } from '../client/Steps'
 import { FormEmbed } from '../client/FormEmbed'
+import { Breadcrumbs } from '../Breadcrumbs'
 import type { RichText as RT, SanityImage as Img } from '@/sanity/types'
 import { toProps, VOID_TAGS } from '@/lib/attrs'
 import { fileUrl, urlFor } from '@/sanity/lib/image'
@@ -278,6 +279,7 @@ function Video({ value }: { value: any }) {
 const blockTypes = {
   group: Group,
   video: Video,
+  breadcrumbs: ({ value }: { value: any }) => <Breadcrumbs crumbs={value.crumbs} />,
   formEmbed: ({ value }: { value: any }) => <FormEmbed src={value.src} title={value.title} height={value.height} embedId={value.embedId} />,
   collage: Collage,
   box: Box,

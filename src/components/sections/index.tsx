@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { toPlainText } from 'next-sanity'
 import { CtaLink, Icon } from '../CmsLink'
 import { RichText } from '../RichText'
@@ -9,6 +8,7 @@ import { ParallaxImage } from '../client/Parallax'
 import { Body, Flow, TeamList } from '../flow/Flow'
 import { PostFeed } from '../blog'
 import { SiteMap } from './SiteMap'
+import { Breadcrumbs, type Crumb } from '../Breadcrumbs'
 import { Deco, SectionHead, Shell, titleId } from './Shell'
 import { getSettings, getTeam, getTestimonials } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
@@ -18,22 +18,7 @@ import type { Section } from '@/sanity/types'
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '').replace(/^0/, '+44')}`
 
-/** The breadcrumb trail, in small type at the bottom of the hero. The last step is the current page. */
-export function Breadcrumbs({ crumbs }: { crumbs: { name: string; path: string }[] }) {
-  return (
-    <nav className="pg-crumbs" aria-label="Breadcrumb">
-      <ol>
-        {crumbs.map((c, i) => (
-          <li key={c.path}>
-            {i < crumbs.length - 1 ? <Link href={c.path}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
-
-function Hero({ s, first, crumbs }: { s: Section; first: boolean; crumbs?: { name: string; path: string }[] }) {
+function Hero({ s, first, crumbs }: { s: Section; first: boolean; crumbs?: Crumb[] }) {
   const img = s.image
   const dims = imageDimensions(img)
   return (
@@ -55,7 +40,7 @@ function Hero({ s, first, crumbs }: { s: Section; first: boolean; crumbs?: { nam
               ))}
             </div>
           )}
-          {!!crumbs?.length && <Breadcrumbs crumbs={crumbs} />}
+          <Breadcrumbs crumbs={crumbs} />
         </div>
       </div>
       <a className="pg-scroll" href="#start" aria-label="Scroll down">
@@ -245,10 +230,29 @@ function Unsupported({ s }: { s: Section }) {
   return null
 }
 
-export function SectionRenderer({ sections, crumbs }: { sections?: Section[]; crumbs?: { name: string; path: string }[] }) {
+/**
+ * One-off heroes (a Content section kept whole, e.g. About) get the trail added to their copy block
+ * (the group whose class ends in "-hero-copy"), after the buttons. Nothing is stored in Sanity.
+ */
+function withCrumbs(s: Section, crumbs: Crumb[]): Section {
+  let done = false
+  const visit = (blocks: any[]): any[] =>
+    blocks.map((b) => {
+      if (done || !b || b._type !== 'group') return b
+      if (/(^|\s)[\w-]*hero-copy(\s|$)/.test(b.className ?? '')) {
+        done = true
+        return { ...b, body: [...(b.body ?? []), { _type: 'breadcrumbs', _key: 'breadcrumbs', crumbs }] }
+      }
+      return b.body ? { ...b, body: visit(b.body) } : b
+    })
+  return { ...s, body: visit(s.body ?? []) }
+}
+
+export function SectionRenderer({ sections, crumbs }: { sections?: Section[]; crumbs?: Crumb[] }) {
   return (
     <>
-      {(sections ?? []).map((s, i) => {
+      {(sections ?? []).map((s0, i) => {
+        const s = i === 0 && crumbs?.length && s0._type === 'richTextSection' && s0.noWrap ? withCrumbs(s0, crumbs) : s0
         switch (s._type) {
           case 'heroSection':
             return <Hero key={s._key} s={s} first={i === 0} crumbs={i === 0 ? crumbs : undefined} />
