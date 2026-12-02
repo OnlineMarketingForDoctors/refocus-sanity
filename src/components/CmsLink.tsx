@@ -1,5 +1,6 @@
 import NextLink from 'next/link'
 import type { Link } from '@/sanity/types'
+import { isExternalHref, linkAttrs } from '@/lib/links'
 
 export function linkHref(link: Link | null | undefined): string | undefined {
   if (!link) return undefined
@@ -18,12 +19,11 @@ export function CmsLink({ link, children, ...rest }: Props) {
   const href = linkHref(link)
   const content = children ?? link?.label
   if (!href) return <span className={rest.className}>{content}</span>
-  const external = link?.openInNewTab || link?.kind === 'external'
-  if (href.startsWith('/') && !external) {
+  if (href.startsWith('/') && !link?.openInNewTab) {
     return <NextLink href={href} {...rest}>{content}</NextLink>
   }
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...rest}>
+    <a href={href} {...linkAttrs(href, link?.openInNewTab || (link?.kind === 'external' && isExternalHref(href)))} {...rest}>
       {content}
     </a>
   )

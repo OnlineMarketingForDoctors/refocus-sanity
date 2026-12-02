@@ -2,6 +2,7 @@ import { CmsLink } from './CmsLink'
 import { RichText } from './RichText'
 import { SanityImage } from './SanityImage'
 import type { SiteSettings } from '@/sanity/types'
+import { EXTERNAL_LINK } from '@/lib/links'
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   facebook: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14v-9.9h2.7l.4-3.6z" /></svg>,
@@ -27,7 +28,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
             {!!s.social?.length && (
               <div className="socials">
                 {s.social.map((so) => (
-                  <a key={so._key} href={so.url} target="_blank" rel="noopener" aria-label={`${s.title} on ${label(so.network)}`}>
+                  <a key={so._key} href={so.url} {...EXTERNAL_LINK} aria-label={`${s.title} on ${label(so.network)}`}>
                     {SOCIAL_ICONS[so.network ?? '']}
                   </a>
                 ))}
@@ -87,7 +88,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
             </nav>
           )}
           {s.poweredBy?.url && (
-            <a className="powered" href={s.poweredBy.url} target="_blank" rel="noopener">
+            <a className="powered" href={s.poweredBy.url} {...EXTERNAL_LINK}>
               <SanityImage image={s.poweredBy.logo} width={18} height={18} alt={s.poweredBy.logo?.alt ?? ''} />
               {s.poweredBy.label}
             </a>

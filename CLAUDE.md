@@ -24,6 +24,7 @@ Push every change straight to `main`.
 - All media goes through Sanity's image CDN and `next/image` (custom loader in `src/sanity/lib/imageLoader.ts`). Never set `images.unoptimized`. Only the decorative wave SVGs in `public/img/` are design-system assets.
 - JSON-LD is generated from content in `src/components/JsonLd.tsx`: the clinic as LocalBusiness/MedicalClinic (address, geo, hours, profiles) plus WebSite on the home page only; every other page carries a short Organization node with the same `@id`, a BreadcrumbList and its own page node: WebPage (pages, hubs, legal), CollectionPage (category pages), MedicalWebPage + MedicalProcedure (services), WebPage + Article (posts). FAQPage wherever an `accordionSection` opts in. `AggregateRating` is emitted only when `siteSettings.rating.emitSchema` is switched on.
 - Every page is prerendered (`generateStaticParams`) with ISR (`revalidate = 60`). `/api/revalidate` takes Sanity's webhook and revalidates by tag.
+- Links to other websites open in a new tab with `rel="nofollow noopener noreferrer"`, set in code for every link (`linkAttrs`/`isExternalHref` in `src/lib/links.ts`, used by `CmsLink`, groups, the footer and blog cards), so editors don't have to. refocushub.co.uk and the site's own host count as internal.
 - Client components stay at the leaves (`src/components/client/`). `LegacyBehaviors` runs the static site's page scripts (`legacy.ts`, ported unchanged) against the same markup; React owns the header, review carousel, FAQ accordions and steps (`data-managed`).
 
 ## Routing

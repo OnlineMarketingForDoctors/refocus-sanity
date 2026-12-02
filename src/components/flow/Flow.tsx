@@ -8,6 +8,7 @@ import { FormEmbed } from '../client/FormEmbed'
 import { Breadcrumbs } from '../Breadcrumbs'
 import type { RichText as RT, SanityImage as Img } from '@/sanity/types'
 import { toProps, VOID_TAGS } from '@/lib/attrs'
+import { EXTERNAL_LINK, isExternalHref } from '@/lib/links'
 import { fileUrl, urlFor } from '@/sanity/lib/image'
 import { linkHref } from '../CmsLink'
 
@@ -241,6 +242,8 @@ function Group({ value }: { value: any }) {
       props.rel ??= 'noopener'
     }
   }
+  // Links to other websites (from the link field or a raw href attribute) open in a new tab with nofollow.
+  if (typeof props.href === 'string' && isExternalHref(props.href)) Object.assign(props, EXTERNAL_LINK)
   if (value.icon)
     return (
       <Tag {...props}>

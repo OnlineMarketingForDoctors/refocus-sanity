@@ -7,6 +7,7 @@ import { Deco, titleId } from './sections/Shell'
 import { getCategories, getPosts, getSettings } from '@/sanity/lib/data'
 import { getRouteMap } from '@/sanity/lib/resolve'
 import { abs } from '@/lib/site'
+import { EXTERNAL_LINK, linkAttrs } from '@/lib/links'
 import type { RoutedDoc, Section } from '@/sanity/types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -37,16 +38,16 @@ function Meta({ p }: { p: PostCardData }) {
 export function PostCard({ p }: { p: PostCardData }) {
   return (
     <article className="bl-card" data-cat={p.category?.title}>
-      <a className="bl-img" href={p.href} aria-hidden="true" tabIndex={-1}>
+      <a className="bl-img" href={p.href} {...linkAttrs(p.href)} aria-hidden="true" tabIndex={-1}>
         <SanityImage image={p.coverImage} width={800} alt={p.coverImage?.alt || p.title} sizes="(min-width: 1100px) 360px, (min-width: 700px) 50vw, 100vw" />
       </a>
       <div className="bl-body">
         <Meta p={p} />
         <h3>
-          <a href={p.href}>{p.title}</a>
+          <a href={p.href} {...linkAttrs(p.href)}>{p.title}</a>
         </h3>
         {p.excerpt && <p>{p.excerpt}</p>}
-        <a className="text-link" href={p.href}>
+        <a className="text-link" href={p.href} {...linkAttrs(p.href)}>
           Read more<span className="sr-only">: {p.title}</span> <Icon id="i-right" />
         </a>
       </div>
@@ -81,17 +82,17 @@ export async function PostFeed({ s }: { s: Section }) {
       <section className="section bl-featured-sec" id={s.anchorId || undefined} aria-labelledby={titleId(s)}>
         <div className="wrap">
           <article className="bl-feature" data-cat={p.category?.title}>
-            <a className="bl-img" href={p.href} aria-hidden="true" tabIndex={-1}>
+            <a className="bl-img" href={p.href} {...linkAttrs(p.href)} aria-hidden="true" tabIndex={-1}>
               <SanityImage image={p.coverImage} width={1400} alt={p.coverImage?.alt || p.title} sizes="(min-width: 1100px) 640px, 100vw" />
             </a>
             <div className="bl-body">
               {s.pill && <span className="pill">{s.pill}</span>}
               <Meta p={p} />
               <h2 id={titleId(s)}>
-                <a href={p.href}>{p.title}</a>
+                <a href={p.href} {...linkAttrs(p.href)}>{p.title}</a>
               </h2>
               {p.excerpt && <p>{p.excerpt}</p>}
-              <a className="btn btn-primary" href={p.href}>
+              <a className="btn btn-primary" href={p.href} {...linkAttrs(p.href)}>
                 {s.cardCta || 'Read the article'}
               </a>
             </div>
@@ -299,13 +300,13 @@ function Share({ url, title }: { url: string; title: string }) {
   return (
     <div className="ar-share" aria-label="Share this article">
       <span>Share</span>
-      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${u}`} target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${u}`} {...EXTERNAL_LINK} aria-label="Share on LinkedIn">
         in
       </a>
-      <a href={`https://www.facebook.com/sharer/sharer.php?u=${u}`} target="_blank" rel="noopener" aria-label="Share on Facebook">
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${u}`} {...EXTERNAL_LINK} aria-label="Share on Facebook">
         f
       </a>
-      <a href={`https://x.com/intent/post?url=${u}&text=${t}`} target="_blank" rel="noopener" aria-label="Share on X">
+      <a href={`https://x.com/intent/post?url=${u}&text=${t}`} {...EXTERNAL_LINK} aria-label="Share on X">
         X
       </a>
       <a href={`mailto:?subject=${t}&body=${u}`} aria-label="Share by email">
