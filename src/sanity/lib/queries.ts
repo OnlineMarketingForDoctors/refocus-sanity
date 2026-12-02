@@ -153,6 +153,6 @@ export const CATEGORIES_QUERY = defineQuery(`*[_type == "category" && defined(sl
 /** Every listed page and post, for the site map section. Hidden pages, noindexed pages and posts without a body are left out. */
 export const SITEMAP_QUERY = defineQuery(`{
   "docs": *[_type in ["page", "hub", "service", "post"] && defined(slug.current) && hidePage != true && seo.noIndex != true
-    && !(_type == "post" && !defined(body))]{ _id, _type, title, shortTitle, template, "seoTitle": seo.title, publishedAt, "path": ${PATH} },
-  "categories": *[_type == "category" && defined(slug.current)] | order(order asc, title asc){ _id, title, "path": ${PATH} }
+    && !(_type == "post" && !defined(body))]{ _id, _type, title, shortTitle, template, "seoTitle": seo.title, "description": coalesce(seo.description, summary, excerpt), publishedAt, "path": ${PATH} },
+  "categories": *[_type == "category" && defined(slug.current)] | order(order asc, title asc){ _id, title, "description": coalesce(seo.description, description), "path": ${PATH} }
 }`)
