@@ -236,7 +236,7 @@ export const tabsSection = section('tabsSection', 'Tabs', [
 
 /** The human-readable site map: every published page and post, grouped like the main menu. The lists are
  * built from the menu and the pages in the Studio, so they update when anything is published. */
-export const sitemapSection = section('sitemapSection', 'Site map', [
+export const sitemapSection = section('sitemapSection', 'Sitemap', [
   defineField({ name: 'startHeading', title: 'First group heading', type: 'string', initialValue: 'Start here' }),
   defineField({ name: 'startLinks', title: 'First group pages', type: 'array', of: [{ type: 'link' }], description: 'Listed before the menu groups, e.g. Home and the free consultation.' }),
   defineField({ name: 'postsHeading', title: 'Blog articles heading', type: 'string', initialValue: 'Blog articles' }),

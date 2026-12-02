@@ -44,7 +44,7 @@ Each article card on the site is a `post` document. A post without a `body` is n
 
 ## Site map page
 
-`/sitemap/` is the `page` with slug `sitemap`: a hero plus a "Site map" section (`sitemapSection`, rendered by `src/components/sections/SiteMap.tsx`). It is not the XML sitemap. It lists every page and written post live from Sanity, grouped like Site settings → Main menu, then blog articles, blog topics, policies (`legal` template) and other pages. Hidden pages, `seo.noIndex` pages (thank-you pages) and the section's "Leave out these pages" are skipped, so it updates itself when pages are published or the menu changes.
+`/sitemap/` is the `page` with slug `sitemap`: a hero plus a "Sitemap" section (`sitemapSection`, rendered by `src/components/sections/SiteMap.tsx`). It is not the XML sitemap. It lists every page and written post live from Sanity, grouped like Site settings → Main menu, then blog articles, blog topics, policies (`legal` template) and other pages. Hidden pages, `seo.noIndex` pages (thank-you pages) and the section's "Leave out these pages" are skipped, so it updates itself when pages are published or the menu changes.
 
 ## Legal and category pages
 
