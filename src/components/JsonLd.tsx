@@ -25,8 +25,8 @@ export function localBusinessLd(s: SiteSettings, image?: string): Thing {
     name: s.title,
     legalName: s.legalName,
     url: SITE_URL,
-    logo: s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined,
-    image: image || (s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined),
+    logo: s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined,
+    image: image || (s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined),
     telephone: s.phone,
     email: s.email,
     address: s.address && {
@@ -55,7 +55,7 @@ export function organizationRefLd(s: SiteSettings): Thing {
     '@id': ORG_ID,
     name: s.title,
     url: SITE_URL,
-    logo: s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined,
+    logo: s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined,
     sameAs: s.social?.map((x) => x.url).filter(Boolean),
   }
 }
@@ -132,7 +132,7 @@ export function serviceLd(doc: RoutedDoc): Thing[] {
 
 export function postLd(doc: RoutedDoc): Thing[] {
   const url = abs(doc.path)
-  const img = doc.heroImage?.asset ?? doc.coverImage?.asset ? urlFor(doc.heroImage?.asset ? doc.heroImage : doc.coverImage).width(1200).height(630).fit('crop').url() : undefined
+  const img = doc.heroImage?.asset ?? doc.coverImage?.asset ? urlFor(doc.heroImage?.asset ? doc.heroImage : doc.coverImage).width(1200).height(630).fit('crop').format('jpg').url() : undefined
   const page = webPageLd(
     { path: doc.path, name: doc.seo?.title || doc.title, description: doc.seo?.description || doc.excerpt, image: img, dateModified: doc.updatedAt || doc.publishedAt },
     { breadcrumb: true, extra: { mainEntity: { '@id': `${url}#article` } } },

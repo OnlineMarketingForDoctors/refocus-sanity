@@ -24,7 +24,7 @@ export async function routeMetadata(segments: string[]): Promise<Metadata> {
     // "Hide this page from search engines" (SEO tab) keeps a page noindexed after launch too,
     // e.g. the consultation thank-you page.
     ...(doc.seo?.noIndex ? { robots: { index: false, follow: true } } : {}),
-    openGraph: { title, url: abs(doc.path), images: og?.asset ? [{ url: urlFor(og).width(1200).height(630).fit('crop').url(), width: 1200, height: 630 }] : undefined },
+    openGraph: { title, url: abs(doc.path), images: og?.asset ? [{ url: urlFor(og).width(1200).height(630).fit('crop').format('jpg').url(), width: 1200, height: 630 }] : undefined },
   }
 }
 
@@ -69,7 +69,7 @@ export async function RoutePage({ segments }: { segments: string[] }) {
   // Structured data: the LocalBusiness on the home page (a short reference to it elsewhere), the page
   // itself (WebPage; Article for posts, MedicalWebPage + MedicalProcedure for services), breadcrumbs, FAQs.
   const ogImage = doc.seo?.ogImage ?? doc.cardImage
-  const image = ogImage?.asset ? urlFor(ogImage).width(1200).height(630).fit('crop').url() : undefined
+  const image = ogImage?.asset ? urlFor(ogImage).width(1200).height(630).fit('crop').format('jpg').url() : undefined
   const ld: Record<string, unknown>[] = []
   if (doc.path === '/') ld.push(websiteLd(settings), localBusinessLd(settings, image))
   else ld.push(organizationRefLd(settings), breadcrumbLd(trail))

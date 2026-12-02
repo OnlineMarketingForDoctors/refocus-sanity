@@ -3,7 +3,7 @@ import { dataset, projectId } from '../env'
 
 const builder = createImageUrlBuilder({ projectId, dataset })
 
-export const urlFor = (source: SanityImageSource) => builder.image(source).auto('format')
+export const urlFor = (source: SanityImageSource) => builder.image(source)
 
 /** Pixel size of an image asset from its _ref / _id (image-<id>-<w>x<h>-<ext>). */
 export function imageDimensions(image: { asset?: { _ref?: string; _id?: string } } | null | undefined) {

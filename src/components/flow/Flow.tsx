@@ -271,7 +271,7 @@ function Group({ value }: { value: any }) {
 
 function Video({ value }: { value: any }) {
   return (
-    <video className={value.className || undefined} poster={value.poster?.asset ? urlFor(value.poster).url() : undefined} {...toProps(value.attrs)}>
+    <video className={value.className || undefined} poster={value.poster?.asset ? urlFor(value.poster).width(1920).format('webp').quality(75).url() : undefined} {...toProps(value.attrs)}>
       {(value.sources ?? []).map((s: any) => (
         <source key={s._key} src={fileUrl(s.file)} media={s.media || undefined} type="video/mp4" />
       ))}

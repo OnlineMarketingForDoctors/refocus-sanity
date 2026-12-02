@@ -66,7 +66,8 @@ export const baseComponents: PortableTextComponents = {
         width={1600}
         // Images migrated before class names were kept default to the content-column style.
         className={value.className ?? 'dx-single reveal-img'}
-        sizes="(min-width: 900px) 760px, 100vw"
+        // Full-bleed backgrounds and hero images span the viewport; others sit in the content column.
+        sizes={/hero-img|-bg\b|eight-(base|lens)/.test(value.className ?? '') ? '100vw' : '(min-width: 900px) 760px, 100vw'}
         extra={toProps(value.attrs)}
       />
     ),
