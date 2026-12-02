@@ -8,8 +8,8 @@ import { useEffect, useRef, useState } from 'react'
 type L = { label?: string; href?: string }
 export type HeaderNavItem = { key: string; link: L; overview?: L; groups: { key: string; heading?: string; links: (L & { key: string })[] }[] }
 type Props = {
-  logo?: { src: string; w: number; h: number }
-  logoLight?: { src: string; w: number; h: number }
+  logo?: { src: string; w: number; h: number; alt?: string }
+  logoLight?: { src: string; w: number; h: number; alt?: string }
   siteName: string
   nav: HeaderNavItem[]
   phone?: string
@@ -61,8 +61,8 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`} id="top">
       <div className="header-inner">
         <NextLink className="brand" href="/" aria-label={`${siteName}, home`}>
-          {logoLight && <Image className="logo-light" src={logoLight.src} alt={siteName} width={logoLight.w} height={logoLight.h} priority />}
-          {logo && <Image className="logo-dark" src={logo.src} alt={siteName} width={logo.w} height={logo.h} priority />}
+          {logoLight && <Image className="logo-light" src={logoLight.src} alt={logoLight.alt || siteName} width={logoLight.w} height={logoLight.h} priority />}
+          {logo && <Image className="logo-dark" src={logo.src} alt={logo.alt || siteName} width={logo.w} height={logo.h} priority />}
         </NextLink>
         {cta?.href && (
           <NextLink className="btn btn-primary btn-mini" href={cta.href}>

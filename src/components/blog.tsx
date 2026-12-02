@@ -274,7 +274,7 @@ function AuthorBox({ person, heading }: { person: any; heading?: string }) {
   if (!person?.name) return null
   return (
     <aside className="ar-author" aria-labelledby="author-name">
-      {person.photo?.asset && <SanityImage image={person.photo} width={240} height={240} alt={person.name} className="ar-author-photo" sizes="96px" />}
+      {person.photo?.asset && <SanityImage image={person.photo} width={240} height={240} alt={person.photo?.alt || person.name} className="ar-author-photo" sizes="96px" />}
       <div>
         <p className="ar-k">{heading || 'About the author'}</p>
         <p className="ar-author-name" id="author-name">

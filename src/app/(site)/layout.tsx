@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const logoProps = (img?: SanityImage) => {
   if (!img?.asset) return undefined
   const { width, height } = imageDimensions(img)
-  return { src: urlFor(img).width(400).url(), w: 400, h: Math.round((height / width) * 400) }
+  return { src: urlFor(img).width(400).url(), w: 400, h: Math.round((height / width) * 400), alt: img.alt }
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {

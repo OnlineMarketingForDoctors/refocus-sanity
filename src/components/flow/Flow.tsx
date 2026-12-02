@@ -168,7 +168,7 @@ export function TeamList({ people }: { people: any[] }) {
     <ul className={`dx-team dx-team-${cols}`}>
       {people.map((p) => (
         <li className="dx-person" key={p._id}>
-          <SanityImage image={p.photo} width={480} height={600} alt={p.name} sizes="240px" />
+          <SanityImage image={p.photo} width={480} height={600} alt={p.photo?.alt || p.name} sizes="240px" />
           <div>
             <h3>{p.name}</h3>
             {p.role && <p className="role">{p.role}</p>}

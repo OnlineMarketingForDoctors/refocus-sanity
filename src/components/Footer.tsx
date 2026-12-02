@@ -22,7 +22,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <SanityImage image={s.logoLight} width={400} className="logo" alt={s.title} />
+            <SanityImage image={s.logoLight} width={400} className="logo" alt={s.logoLight?.alt || s.title} />
             {s.footerBlurb && <p>{s.footerBlurb}</p>}
             {!!s.social?.length && (
               <div className="socials">
@@ -88,7 +88,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
           )}
           {s.poweredBy?.url && (
             <a className="powered" href={s.poweredBy.url} target="_blank" rel="noopener">
-              <SanityImage image={s.poweredBy.logo} width={18} height={18} alt="" />
+              <SanityImage image={s.poweredBy.logo} width={18} height={18} alt={s.poweredBy.logo?.alt ?? ''} />
               {s.poweredBy.label}
             </a>
           )}

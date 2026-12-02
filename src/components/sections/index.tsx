@@ -56,7 +56,7 @@ async function Talk({ s }: { s: Section }) {
   const dims = imageDimensions(img)
   return (
     <section className="dx-talk on-dark" aria-labelledby={titleId(s)}>
-      {img?.asset && <ParallaxImage src={urlFor(img).width(1600).url()} width={1600} height={Math.round((dims.height / dims.width) * 1600)} />}
+      {img?.asset && <ParallaxImage src={urlFor(img).width(1600).url()} width={1600} height={Math.round((dims.height / dims.width) * 1600)} alt={img.alt ?? ''} />}
       <div className="wrap dx-talk-inner">
         <div>
           {s.eyebrow && <p className="kicker">{s.eyebrow}</p>}
