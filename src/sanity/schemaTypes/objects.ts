@@ -45,7 +45,16 @@ export const imageWithAlt = defineType({
   type: 'image',
   options: { hotspot: true },
   fields: [
-    defineField({ name: 'alt', title: 'Alternative text', type: 'string', description: 'Describe the image for screen readers. Leave empty only for purely decorative images.' }),
+    defineField({
+      name: 'alt', title: 'Alternative text', type: 'string',
+      description: 'Describe the image for screen readers. Leave empty only for purely decorative images.',
+      // A reminder, not a blocker: decorative images (waves, backgrounds behind text) rightly have none.
+      validation: (r) => r.custom((alt, ctx) => {
+        const parent = ctx.parent as { asset?: unknown; className?: string } | undefined
+        const decorative = /(^|\s)(deco|[\w-]+-bg)(\s|$)/.test(parent?.className ?? '')
+        return alt || !parent?.asset || decorative ? true : 'Add alternative text, unless the image is purely decorative.'
+      }).warning(),
+    }),
     defineField({ name: 'caption', type: 'string' }),
     defineField({ name: 'className', title: 'Layout style', type: 'string', hidden: true }),
     defineField({ name: 'attrs', title: 'HTML attributes', type: 'array', of: [{ type: 'htmlAttr' }], hidden: true }),
