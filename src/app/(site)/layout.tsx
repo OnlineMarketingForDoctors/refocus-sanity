@@ -3,7 +3,6 @@ import { Figtree, Newsreader } from 'next/font/google'
 import { HeaderClient, type HeaderNavItem } from '@/components/client/HeaderClient'
 import { ToTop } from '@/components/client/ToTop'
 import { Footer } from '@/components/Footer'
-import { JsonLd, organizationLd } from '@/components/JsonLd'
 import { Sprite } from '@/components/Sprite'
 import { getSettings } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
@@ -72,7 +71,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <main id="main">{children}</main>
         <Footer settings={s} />
         <ToTop />
-        <JsonLd data={organizationLd(s)} />
       </body>
     </html>
   )

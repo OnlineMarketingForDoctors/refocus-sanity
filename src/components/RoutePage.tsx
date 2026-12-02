@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LegacyBehaviors } from './client/LegacyBehaviors'
 import { RevealObserver } from './client/Reveal'
-import { breadcrumbLd, faqLd, JsonLd, peopleLd, postLd, serviceLd, websiteLd } from './JsonLd'
+import { breadcrumbLd, faqLd, JsonLd, localBusinessLd, organizationRefLd, peopleLd, postLd, serviceLd, webPageLd, websiteLd } from './JsonLd'
 import { LegalTemplate, PostTemplate } from './blog'
 import { getRouteMap } from '@/sanity/lib/resolve'
 import { SectionRenderer } from './sections'
@@ -66,11 +66,22 @@ export async function RoutePage({ segments }: { segments: string[] }) {
   const trail = doc.path === '/' ? [] : crumbs(doc, blogPath)
   // Shown at the bottom of the hero on every page but the home page (a post shows it in its meta bar).
   const visibleTrail = !doc.hideBreadcrumbs && trail.length ? trail : undefined
+  // Structured data: the LocalBusiness on the home page (a short reference to it elsewhere), the page
+  // itself (WebPage; Article for posts, MedicalWebPage + MedicalProcedure for services), breadcrumbs, FAQs.
+  const ogImage = doc.seo?.ogImage ?? doc.cardImage
+  const image = ogImage?.asset ? urlFor(ogImage).width(1200).height(630).fit('crop').url() : undefined
   const ld: Record<string, unknown>[] = []
-  if (doc.path === '/') ld.push(websiteLd(settings))
-  else ld.push(breadcrumbLd(trail))
+  if (doc.path === '/') ld.push(websiteLd(settings), localBusinessLd(settings, image))
+  else ld.push(organizationRefLd(settings), breadcrumbLd(trail))
   if (doc._type === 'service') ld.push(...serviceLd(doc))
-  if (doc._type === 'post') ld.push(postLd(doc))
+  else if (doc._type === 'post') ld.push(...postLd(doc))
+  else
+    ld.push(
+      webPageLd(
+        { path: doc.path, name: doc.seo?.title || doc.title, description: doc.seo?.description || doc.summary, image, dateModified: doc._updatedAt },
+        { breadcrumb: doc.path !== '/', extra: { about: doc.path === '/' ? { '@id': `${abs('/')}#organization` } : undefined } },
+      ),
+    )
   const faq = faqLd(doc.sections)
   if (faq) ld.push(faq)
   ld.push(...peopleLd(doc.sections))

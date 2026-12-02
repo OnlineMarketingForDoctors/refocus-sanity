@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LegacyBehaviors } from '@/components/client/LegacyBehaviors'
 import { RevealObserver } from '@/components/client/Reveal'
-import { breadcrumbLd, JsonLd } from '@/components/JsonLd'
+import { breadcrumbLd, JsonLd, organizationRefLd, webPageLd } from '@/components/JsonLd'
+import { getSettings } from '@/sanity/lib/data'
 import { SectionRenderer } from '@/components/sections'
 import { getCategories, getDocByPath } from '@/sanity/lib/data'
 import { getRouteMap } from '@/sanity/lib/resolve'
@@ -73,7 +74,8 @@ export default async function CategoryPage({ params }: Props) {
       <JsonLd
         data={[
           breadcrumbLd(trail),
-          { '@type': 'CollectionPage', name: heading, url: abs(path), description: category.description },
+          organizationRefLd(await getSettings()),
+          webPageLd({ path, name: category.seo?.title || heading, description: category.seo?.description || category.description, dateModified: category._updatedAt }, { type: 'CollectionPage', breadcrumb: true }),
         ]}
       />
       <RevealObserver />

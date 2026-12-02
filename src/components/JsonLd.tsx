@@ -14,14 +14,19 @@ export function JsonLd({ data }: { data: Thing | Thing[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }} />
 }
 
-export function organizationLd(s: SiteSettings): Thing {
-  const org: Thing = {
-    '@type': ['MedicalClinic', 'Organization'],
+/**
+ * The clinic as a LocalBusiness (a MedicalClinic), with address, location, hours and profiles.
+ * Home page only; other pages refer to it with organizationRefLd.
+ */
+export function localBusinessLd(s: SiteSettings, image?: string): Thing {
+  const biz: Thing = {
+    '@type': ['LocalBusiness', 'MedicalClinic'],
     '@id': ORG_ID,
     name: s.title,
     legalName: s.legalName,
     url: SITE_URL,
     logo: s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined,
+    image: image || (s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined),
     telephone: s.phone,
     email: s.email,
     address: s.address && {
@@ -32,15 +37,48 @@ export function organizationLd(s: SiteSettings): Thing {
       postalCode: s.address.postcode,
       addressCountry: s.address.country,
     },
-    geo: s.geo && { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng },
+    geo: s.geo?.lat != null && s.geo?.lng != null ? { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng } : undefined,
     hasMap: s.mapLink,
     openingHours: s.openingHours?.length ? s.openingHours : undefined,
     sameAs: s.social?.map((x) => x.url).filter(Boolean),
   }
   if (s.rating?.emitSchema && s.rating.value && s.rating.count) {
-    org.aggregateRating = { '@type': 'AggregateRating', ratingValue: s.rating.value, reviewCount: s.rating.count, bestRating: 5 }
+    biz.aggregateRating = { '@type': 'AggregateRating', ratingValue: s.rating.value, reviewCount: s.rating.count, bestRating: 5 }
   }
-  return org
+  return biz
+}
+
+/** The clinic as the publisher and provider that other pages' markup points to (same @id as the LocalBusiness). */
+export function organizationRefLd(s: SiteSettings): Thing {
+  return {
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: s.title,
+    url: SITE_URL,
+    logo: s.logo?.asset ? urlFor(s.logo).width(600).url() : undefined,
+    sameAs: s.social?.map((x) => x.url).filter(Boolean),
+  }
+}
+
+/** A page: WebPage, or a subtype (CollectionPage, MedicalWebPage…). Linked to the site and its breadcrumb trail. */
+export function webPageLd(
+  page: { path: string; name?: string; description?: string; image?: string; dateModified?: string },
+  opts: { type?: string; breadcrumb?: boolean; extra?: Thing } = {},
+): Thing {
+  const url = abs(page.path)
+  return {
+    '@type': opts.type ?? 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: page.name,
+    description: page.description,
+    isPartOf: { '@id': SITE_ID },
+    primaryImageOfPage: page.image ? { '@type': 'ImageObject', url: page.image } : undefined,
+    breadcrumb: opts.breadcrumb ? { '@id': `${url}#breadcrumb` } : undefined,
+    dateModified: page.dateModified,
+    inLanguage: 'en-GB',
+    ...opts.extra,
+  }
 }
 
 export function websiteLd(s: SiteSettings): Thing {
@@ -50,6 +88,7 @@ export function websiteLd(s: SiteSettings): Thing {
 export function breadcrumbLd(crumbs: { name: string; path: string }[]): Thing {
   return {
     '@type': 'BreadcrumbList',
+    '@id': `${abs(crumbs[crumbs.length - 1]?.path ?? '/')}#breadcrumb`,
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
   }
 }
@@ -73,21 +112,15 @@ export function faqLd(sections: Section[] | undefined): Thing | null {
 
 export function serviceLd(doc: RoutedDoc): Thing[] {
   const url = abs(doc.path)
-  const page: Thing = {
-    '@type': 'MedicalWebPage',
-    '@id': `${url}#webpage`,
-    url,
-    name: doc.seo?.title || doc.title,
-    description: doc.seo?.description || doc.summary,
-    isPartOf: { '@id': SITE_ID },
-    about: { '@id': `${url}#service` },
-    lastReviewed: doc._updatedAt?.slice(0, 10),
-  }
+  const page = webPageLd(
+    { path: doc.path, name: doc.seo?.title || doc.title, description: doc.seo?.description || doc.summary, dateModified: doc._updatedAt },
+    { type: 'MedicalWebPage', breadcrumb: true, extra: { about: { '@id': `${url}#service` }, mainEntity: { '@id': `${url}#service` }, lastReviewed: doc._updatedAt?.slice(0, 10) } },
+  )
   const service: Thing = {
     '@type': 'MedicalProcedure',
     '@id': `${url}#service`,
-    name: doc.title,
-    description: doc.summary,
+    name: doc.shortTitle || doc.title,
+    description: doc.summary || doc.seo?.description,
     url,
     provider: { '@id': ORG_ID },
     medicalSpecialty: doc.medicalSpecialty,
@@ -97,23 +130,30 @@ export function serviceLd(doc: RoutedDoc): Thing[] {
   return [page, service]
 }
 
-export function postLd(doc: RoutedDoc): Thing {
+export function postLd(doc: RoutedDoc): Thing[] {
   const url = abs(doc.path)
-  return {
-    '@type': 'BlogPosting',
+  const img = doc.heroImage?.asset ?? doc.coverImage?.asset ? urlFor(doc.heroImage?.asset ? doc.heroImage : doc.coverImage).width(1200).height(630).fit('crop').url() : undefined
+  const page = webPageLd(
+    { path: doc.path, name: doc.seo?.title || doc.title, description: doc.seo?.description || doc.excerpt, image: img, dateModified: doc.updatedAt || doc.publishedAt },
+    { breadcrumb: true, extra: { mainEntity: { '@id': `${url}#article` } } },
+  )
+  const article: Thing = {
+    '@type': 'Article',
     '@id': `${url}#article`,
     headline: doc.title,
-    description: doc.excerpt,
+    description: doc.excerpt || doc.seo?.description,
     url,
-    mainEntityOfPage: url,
-    image: doc.coverImage?.asset ? urlFor(doc.coverImage).width(1200).height(630).fit('crop').url() : undefined,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    image: img,
     datePublished: doc.publishedAt,
     dateModified: doc.updatedAt || doc.publishedAt,
     author: doc.author ? { '@type': 'Person', name: doc.author.name, jobTitle: doc.author.role } : { '@id': ORG_ID },
     reviewedBy: doc.reviewer ? { '@type': 'Person', name: doc.reviewer.name } : undefined,
     publisher: { '@id': ORG_ID },
+    articleSection: doc.categories?.[0]?.title,
     inLanguage: 'en-GB',
   }
+  return [page, article]
 }
 
 export function peopleLd(sections: Section[] | undefined): Thing[] {
