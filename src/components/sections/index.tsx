@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { toPlainText } from 'next-sanity'
 import { CtaLink, Icon } from '../CmsLink'
 import { RichText } from '../RichText'
@@ -17,7 +18,22 @@ import type { Section } from '@/sanity/types'
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '').replace(/^0/, '+44')}`
 
-function Hero({ s, first }: { s: Section; first: boolean }) {
+/** The breadcrumb trail, in small type at the bottom of the hero. The last step is the current page. */
+export function Breadcrumbs({ crumbs }: { crumbs: { name: string; path: string }[] }) {
+  return (
+    <nav className="pg-crumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li key={c.path}>
+            {i < crumbs.length - 1 ? <Link href={c.path}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function Hero({ s, first, crumbs }: { s: Section; first: boolean; crumbs?: { name: string; path: string }[] }) {
   const img = s.image
   const dims = imageDimensions(img)
   return (
@@ -39,6 +55,7 @@ function Hero({ s, first }: { s: Section; first: boolean }) {
               ))}
             </div>
           )}
+          {!!crumbs?.length && <Breadcrumbs crumbs={crumbs} />}
         </div>
       </div>
       <a className="pg-scroll" href="#start" aria-label="Scroll down">
@@ -228,13 +245,13 @@ function Unsupported({ s }: { s: Section }) {
   return null
 }
 
-export function SectionRenderer({ sections }: { sections?: Section[] }) {
+export function SectionRenderer({ sections, crumbs }: { sections?: Section[]; crumbs?: { name: string; path: string }[] }) {
   return (
     <>
       {(sections ?? []).map((s, i) => {
         switch (s._type) {
           case 'heroSection':
-            return <Hero key={s._key} s={s} first={i === 0} />
+            return <Hero key={s._key} s={s} first={i === 0} crumbs={i === 0 ? crumbs : undefined} />
           case 'richTextSection':
             return (
               <Shell key={s._key} s={s}>

@@ -167,6 +167,7 @@ export const page = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
     defineField({ name: 'shortTitle', title: 'Short name (menu, breadcrumbs)', type: 'string', group: 'content' }),
+    defineField({ name: 'breadcrumbTitle', title: 'Name in breadcrumbs', type: 'string', group: 'content', description: 'Optional. Shown in breadcrumbs instead of the short name, e.g. "Assessments".' }),
     slugField,
     parentField,
     defineField({
@@ -194,6 +195,7 @@ export const hub = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
     defineField({ name: 'shortTitle', title: 'Short name (menu, breadcrumbs)', type: 'string', group: 'content' }),
+    defineField({ name: 'breadcrumbTitle', title: 'Name in breadcrumbs', type: 'string', group: 'content', description: 'Optional. Shown in breadcrumbs instead of the short name, e.g. "Assessments".' }),
     slugField,
     parentField,
     defineField({
@@ -217,6 +219,7 @@ export const service = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', group: 'content', validation: (r) => r.required() }),
     defineField({ name: 'shortTitle', title: 'Short name (menu, cards, breadcrumbs)', type: 'string', group: 'content' }),
+    defineField({ name: 'breadcrumbTitle', title: 'Name in breadcrumbs', type: 'string', group: 'content', description: 'Optional. Shown in breadcrumbs instead of the short name, e.g. "Assessments".' }),
     slugField,
     parentField,
     defineField({ name: 'hub', title: 'Category (hub)', type: 'reference', to: [{ type: 'hub' }], group: 'settings', validation: (r) => r.required() }),

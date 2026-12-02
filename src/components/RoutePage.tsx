@@ -28,13 +28,20 @@ export async function routeMetadata(segments: string[]): Promise<Metadata> {
   }
 }
 
-function crumbs(doc: RoutedDoc) {
+/** Pages that show the visible breadcrumb trail in their hero (being rolled out page by page). */
+const VISIBLE_CRUMBS = new Set(['/diagnosis-main-page/child-adolescent-autism-asd/'])
+
+type CrumbSource = { title?: string; shortTitle?: string; breadcrumbTitle?: string }
+const crumbName = (d: CrumbSource) => d.breadcrumbTitle || d.shortTitle || d.title || ''
+
+/** Home › parent (or category hub) › page. Used for the BreadcrumbList structured data and the visible trail. */
+export function crumbs(doc: RoutedDoc) {
   const list = [{ name: 'Home', path: '/' }]
   // A hidden parent (a URL folder with no page of its own) is skipped in favour of the category hub.
   const visible = <T extends { hidePage?: boolean }>(p?: T) => (p && !p.hidePage ? p : undefined)
   const parent = visible(doc.parent) ?? visible(doc.hub)
-  if (parent && parent.path !== doc.path) list.push({ name: parent.shortTitle || parent.title, path: parent.path })
-  list.push({ name: doc.shortTitle || doc.title, path: doc.path })
+  if (parent && parent.path !== doc.path) list.push({ name: crumbName(parent), path: parent.path })
+  list.push({ name: crumbName(doc), path: doc.path })
   return list
 }
 
@@ -48,9 +55,11 @@ export async function RoutePage({ segments }: { segments: string[] }) {
     doc.author = (settings as Record<string, unknown>).postDefaultAuthor
   }
 
+  const trail = doc.path === '/' ? [] : crumbs(doc)
+  const visibleTrail = !doc.hideBreadcrumbs && VISIBLE_CRUMBS.has(doc.path) ? trail : undefined
   const ld: Record<string, unknown>[] = []
   if (doc.path === '/') ld.push(websiteLd(settings))
-  else ld.push(breadcrumbLd(crumbs(doc)))
+  else ld.push(breadcrumbLd(trail))
   if (doc._type === 'service') ld.push(...serviceLd(doc))
   if (doc._type === 'post') ld.push(postLd(doc))
   const faq = faqLd(doc.sections)
@@ -68,7 +77,7 @@ export async function RoutePage({ segments }: { segments: string[] }) {
             <SectionRenderer sections={doc.sections} />
           </LegalTemplate>
         ) : (
-          <SectionRenderer sections={doc.sections} />
+          <SectionRenderer sections={doc.sections} crumbs={visibleTrail} />
         )}
       </div>
       <JsonLd data={ld} />

@@ -121,11 +121,11 @@ export const DOC_BY_PATH_QUERY = defineQuery(`*[
   !(_type == "post" && !defined(body)) &&
   coalesce(parent->slug.current, "") == $parent
 ][0]{
-  _id, _type, _updatedAt, title, shortTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
+  _id, _type, _updatedAt, title, shortTitle, breadcrumbTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
   "path": ${PATH},
   seo{ ..., ogImage${IMAGE} },
-  parent->{ title, shortTitle, hidePage, "path": ${PATH} },
-  hub->{ title, shortTitle, hidePage, "path": ${PATH} },
+  parent->{ title, shortTitle, breadcrumbTitle, hidePage, "path": ${PATH} },
+  hub->{ title, shortTitle, breadcrumbTitle, hidePage, "path": ${PATH} },
   fromPrice->${PRICE},
   cardImage${IMAGE},
   _type == "page" => { intro, lastUpdated, body },
