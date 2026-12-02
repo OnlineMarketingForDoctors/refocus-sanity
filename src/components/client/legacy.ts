@@ -458,6 +458,7 @@ export function initLegacy() {
       var card = btn.closest('.ab-person');
       opener = btn;
       dImg.src = card.querySelector('.photo img').getAttribute('src');
+      dImg.alt = card.querySelector('h3').textContent;
       dName.textContent = card.querySelector('h3').textContent;
       dRole.textContent = card.querySelector('.role').textContent;
       dCreds.textContent = card.querySelector('.creds').textContent;

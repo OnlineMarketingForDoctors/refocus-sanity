@@ -38,7 +38,7 @@ export function PostCard({ p }: { p: PostCardData }) {
   return (
     <article className="bl-card" data-cat={p.category?.title}>
       <a className="bl-img" href={p.href} aria-hidden="true" tabIndex={-1}>
-        <SanityImage image={p.coverImage} width={800} alt="" sizes="(min-width: 1100px) 360px, (min-width: 700px) 50vw, 100vw" />
+        <SanityImage image={p.coverImage} width={800} alt={p.coverImage?.alt || p.title} sizes="(min-width: 1100px) 360px, (min-width: 700px) 50vw, 100vw" />
       </a>
       <div className="bl-body">
         <Meta p={p} />
@@ -82,7 +82,7 @@ export async function PostFeed({ s }: { s: Section }) {
         <div className="wrap">
           <article className="bl-feature" data-cat={p.category?.title}>
             <a className="bl-img" href={p.href} aria-hidden="true" tabIndex={-1}>
-              <SanityImage image={p.coverImage} width={1400} alt="" sizes="(min-width: 1100px) 640px, 100vw" />
+              <SanityImage image={p.coverImage} width={1400} alt={p.coverImage?.alt || p.title} sizes="(min-width: 1100px) 640px, 100vw" />
             </a>
             <div className="bl-body">
               {s.pill && <span className="pill">{s.pill}</span>}
@@ -334,7 +334,7 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
         <span />
       </div>
       <section className="pg-hero on-dark" aria-labelledby="pg-title">
-        <SanityImage image={doc.heroImage ?? doc.coverImage} width={2400} className="pg-hero-img" priority sizes="100vw" style={{ objectPosition: doc.heroImagePosition || '72% center' }} />
+        <SanityImage image={doc.heroImage ?? doc.coverImage} width={2400} alt={(doc.heroImage ?? doc.coverImage)?.alt || doc.title} className="pg-hero-img" priority sizes="100vw" style={{ objectPosition: doc.heroImagePosition || '72% center' }} />
         <div className="pg-hero-inner">
           <div className="pg-hero-copy">
             <p className="kicker">Neuro blog{category ? ` · ${category.title}` : ''}</p>
