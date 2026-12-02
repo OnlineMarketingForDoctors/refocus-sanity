@@ -4,6 +4,7 @@ import { CtaLink, Icon } from '../CmsLink'
 import { baseComponents, RichText } from '../RichText'
 import { SanityImage } from '../SanityImage'
 import { Steps } from '../client/Steps'
+import { FormEmbed } from '../client/FormEmbed'
 import type { RichText as RT, SanityImage as Img } from '@/sanity/types'
 import { toProps, VOID_TAGS } from '@/lib/attrs'
 import { fileUrl, urlFor } from '@/sanity/lib/image'
@@ -277,6 +278,7 @@ function Video({ value }: { value: any }) {
 const blockTypes = {
   group: Group,
   video: Video,
+  formEmbed: ({ value }: { value: any }) => <FormEmbed src={value.src} title={value.title} height={value.height} />,
   collage: Collage,
   box: Box,
   cards: Cards,

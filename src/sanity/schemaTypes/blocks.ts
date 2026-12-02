@@ -149,7 +149,7 @@ export const priceBox = defineType({
 const flowMembers = [
   textBlock,
   defineArrayMember({ type: 'imageWithAlt' }),
-  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox', 'group', 'video'].map((type) => defineArrayMember({ type })),
+  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox', 'group', 'video', 'formEmbed'].map((type) => defineArrayMember({ type })),
 ]
 
 export const flowColumn = defineType({ name: 'flowColumn', title: 'Column', type: 'array', of: flowMembers })
@@ -221,7 +221,26 @@ export const video = defineType({
   preview: { select: { media: 'poster' }, prepare: ({ media }) => ({ title: 'Video', media }) },
 })
 
+/** A form from the CRM (LeadConnector), embedded with its iframe. Its height follows the form's content. */
+export const formEmbed = defineType({
+  name: 'formEmbed',
+  title: 'Form embed',
+  type: 'object',
+  fields: [
+    defineField({ name: 'title', title: 'Form name', type: 'string', description: 'Read by screen readers.', validation: (r) => r.required() }),
+    defineField({
+      name: 'src',
+      title: 'Form URL',
+      type: 'url',
+      description: 'The iframe src from the embed code, e.g. https://api.leadconnectorhq.com/widget/form/<form id>',
+      validation: (r) => r.required().uri({ scheme: ['https'] }),
+    }),
+    defineField({ name: 'height', title: 'Starting height (px)', type: 'number', initialValue: 730, description: 'The data-height from the embed code. Used until the form reports its real height.' }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'src' }, prepare: ({ title, subtitle }) => ({ title: `Form: ${title ?? ''}`, subtitle }) },
+})
+
 /** Section body: text plus design-system blocks, including two-column splits. */
 export const flow = defineType({ name: 'flow', title: 'Section body', type: 'array', of: [...flowMembers, defineArrayMember({ type: 'split' })] })
 
-export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, flowColumn, split, group, video, flow]
+export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, flowColumn, split, group, video, formEmbed, flow]
