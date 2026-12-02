@@ -221,10 +221,10 @@ export const video = defineType({
   preview: { select: { media: 'poster' }, prepare: ({ media }) => ({ title: 'Video', media }) },
 })
 
-/** A form from the CRM (LeadConnector), embedded with its iframe. Its height follows the form's content. */
+/** A form or booking calendar from the CRM (LeadConnector), embedded with its iframe. Its height follows its content. */
 export const formEmbed = defineType({
   name: 'formEmbed',
-  title: 'Form embed',
+  title: 'Form or booking embed',
   type: 'object',
   fields: [
     defineField({ name: 'title', title: 'Form name', type: 'string', description: 'Read by screen readers.', validation: (r) => r.required() }),
@@ -232,10 +232,11 @@ export const formEmbed = defineType({
       name: 'src',
       title: 'Form URL',
       type: 'url',
-      description: 'The iframe src from the embed code, e.g. https://api.leadconnectorhq.com/widget/form/<form id>',
+      description: 'The iframe src from the embed code, e.g. https://api.leadconnectorhq.com/widget/form/<id> or /widget/booking/<id>',
       validation: (r) => r.required().uri({ scheme: ['https'] }),
     }),
-    defineField({ name: 'height', title: 'Starting height (px)', type: 'number', initialValue: 730, description: 'The data-height from the embed code. Used until the form reports its real height.' }),
+    defineField({ name: 'height', title: 'Starting height (px)', type: 'number', description: 'Used until the form reports its real height (for a form, the data-height from the embed code; 730 if empty).' }),
+    defineField({ name: 'embedId', title: 'Embed id', type: 'string', description: 'The iframe id from the embed code. Optional.' }),
   ],
   preview: { select: { title: 'title', subtitle: 'src' }, prepare: ({ title, subtitle }) => ({ title: `Form: ${title ?? ''}`, subtitle }) },
 })

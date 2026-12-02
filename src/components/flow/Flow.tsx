@@ -278,7 +278,7 @@ function Video({ value }: { value: any }) {
 const blockTypes = {
   group: Group,
   video: Video,
-  formEmbed: ({ value }: { value: any }) => <FormEmbed src={value.src} title={value.title} height={value.height} />,
+  formEmbed: ({ value }: { value: any }) => <FormEmbed src={value.src} title={value.title} height={value.height} embedId={value.embedId} />,
   collage: Collage,
   box: Box,
   cards: Cards,
