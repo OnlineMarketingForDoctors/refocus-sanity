@@ -1,0 +1,82 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { LegacyBehaviors } from '@/components/client/LegacyBehaviors'
+import { RevealObserver } from '@/components/client/Reveal'
+import { breadcrumbLd, JsonLd } from '@/components/JsonLd'
+import { SectionRenderer } from '@/components/sections'
+import { getCategories, getDocByPath } from '@/sanity/lib/data'
+import { getRouteMap } from '@/sanity/lib/resolve'
+import { abs } from '@/lib/site'
+import type { Section } from '@/sanity/types'
+
+/**
+ * Blog category pages (/category/<slug>/): the Neuro Blog page's own sections, with the hero
+ * retitled for the category, the featured post dropped and the article grid filtered to the
+ * category. Title, intro and SEO come from the category document.
+ */
+
+export const revalidate = 60
+export const dynamicParams = true
+
+type Props = { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  return (await getCategories()).filter((c) => c.slug).map((c) => ({ slug: c.slug as string }))
+}
+
+async function load(slug: string) {
+  const category = (await getCategories()).find((c) => c.slug === slug)
+  if (!category) return null
+  const blog = await getDocByPath(['neuro-blog'])
+  const blogPath = (await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/'
+  return { category, blog, blogPath }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const data = await load((await params).slug)
+  if (!data) return {}
+  const { category } = data
+  const path = `/category/${category.slug}/`
+  const title = category.seo?.title || `${category.title} Articles | Refocus Neuro Blog`
+  return {
+    title: { absolute: title },
+    description: category.seo?.description || category.description,
+    alternates: { canonical: abs(path) },
+    openGraph: { title, url: abs(path) },
+  }
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const data = await load((await params).slug)
+  if (!data) notFound()
+  const { category, blog, blogPath } = data
+  const heading = category.heading || `${category.title} articles`
+  const sections: Section[] = (blog?.sections ?? [])
+    .filter((s) => !(s._type === 'postFeedSection' && s.variant === 'featured'))
+    .map((s) => {
+      if (s._type === 'heroSection') return { ...s, eyebrow: 'Neuro blog', h1: heading, h1Rich: undefined, sub: category.description || s.sub, ctas: [] }
+      if (s._type === 'postFeedSection' && s.variant !== 'featured')
+        return { ...s, source: 'category', category: { _id: category._id, title: category.title }, skip: 0, activeCategory: category.slug, heading: `All ${category.title} articles`, emptyText: s.emptyText || 'No articles in this topic yet.' }
+      return s
+    })
+  const path = `/category/${category.slug}/`
+  return (
+    <>
+      <div className="tpl-blogIndex" style={{ display: 'contents' }}>
+        <SectionRenderer sections={sections} />
+      </div>
+      <JsonLd
+        data={[
+          breadcrumbLd([
+            { name: 'Home', path: '/' },
+            { name: blog?.shortTitle || 'Neuro blog', path: blogPath },
+            { name: category.title, path },
+          ]),
+          { '@type': 'CollectionPage', name: heading, url: abs(path), description: category.description },
+        ]}
+      />
+      <RevealObserver />
+      <LegacyBehaviors />
+    </>
+  )
+}

@@ -2,6 +2,7 @@
   "headers": [
     {
       "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "(www\\.)?refocushub\\.co\\.uk" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

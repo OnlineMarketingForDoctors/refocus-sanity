@@ -5,7 +5,7 @@ export const ICONS = [
   'i-book', 'i-brain', 'i-calendar', 'i-cart', 'i-check', 'i-clock', 'i-close', 'i-compass', 'i-doc', 'i-down', 'i-drop', 'i-flask', 'i-gift', 'i-google', 'i-heart', 'i-home', 'i-infinity', 'i-layers', 'i-leaf', 'i-left', 'i-lifespan', 'i-mail', 'i-menu', 'i-path', 'i-peak', 'i-people', 'i-person', 'i-phone', 'i-pill', 'i-pin', 'i-puzzle', 'i-right', 'i-shield', 'i-spark', 'i-star', 'i-sun', 'i-up', 'i-venus', 'i-wave', 'i-whatsapp',
 ].map((v) => ({ title: v.replace('i-', ''), value: v }))
 
-export const ROUTABLE = [{ type: 'page' }, { type: 'hub' }, { type: 'service' }, { type: 'post' }]
+export const ROUTABLE = [{ type: 'page' }, { type: 'hub' }, { type: 'service' }, { type: 'post' }, { type: 'category' }]
 
 export const link = defineType({
   name: 'link',

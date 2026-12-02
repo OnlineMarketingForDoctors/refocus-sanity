@@ -6,10 +6,12 @@ Next.js (App Router, RSC) + Sanity + Tailwind rebuild of the Refocus site (stati
 
 Until the owner explicitly says the site is ready to launch:
 
-- The root layout (`src/app/(site)/layout.tsx`) sets `robots: { index: false, follow: false }` for every page, and the Studio layout carries the same meta tag. This lives in code, never in a CMS toggle.
-- `vercel.json` and `next.config.ts` both send `X-Robots-Tag: noindex, nofollow` on every path. Keep both; merge new `vercel.json` settings into the existing file.
-- Do not add a `robots.txt` that disallows crawling, an XML sitemap, or a search-console submission.
-- At launch, remove the metadata robots setting and both headers together.
+- Indexing is controlled by one switch, `INDEXABLE` in `src/lib/site.ts` (mirrored in `next.config.ts`): true only when `ALLOW_INDEXING=true` is set in Vercel's Production environment and the deployment is production. While it is false (now), the root layout sets `robots: { index: false, follow: false }` on every page, the Studio layout carries the same meta tag, and `next.config.ts` sends `X-Robots-Tag: noindex, nofollow` on every path. Never set `ALLOW_INDEXING` before the owner launches. This lives in code and environment settings, never in a CMS toggle.
+- `vercel.json` sends `X-Robots-Tag: noindex, nofollow` on every host except refocushub.co.uk, so vercel.app URLs and preview deployments stay noindexed even after launch. Keep it; merge new `vercel.json` settings into the existing file.
+- A page's SEO → "Hide this page from search engines" (`seo.noIndex`) keeps that page noindexed after launch too (the consultation thank-you page uses it).
+- Do not add a `robots.txt` that disallows crawling. A sitemap and robots.txt are planned for launch (migration plan, Launch Requirements) but not added yet: they need the owner's go-ahead, because this file said not to add a sitemap before launch.
+- Every page has a self-referencing canonical (`SITE_URL` + path). `SITE_URL` follows Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`), so it switches to refocushub.co.uk once that domain is connected; `NEXT_PUBLIC_SITE_URL` overrides it.
+- Launch day: connect refocushub.co.uk as the primary production domain, set `ALLOW_INDEXING=true` for Production, redeploy.
 
 ## Publishing
 
@@ -28,6 +30,10 @@ Push every change straight to `main`.
 
 One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub | service | post`. A document's URL is `/{parent.slug}/{slug}/`, or `/{slug}/` without a parent; `hub` on a service is its category and does not change the URL. The home page is the `page` with slug `home`. A `page` or `hub` with `hidePage` on is a URL folder only: its own URL returns 404, it is left out of the build, breadcrumbs skip it and internal links to it render as plain text, while its children keep their URLs. Use it instead of Unpublish for a parent page (the Care hub, `/care-main-page/`, is hidden this way); unpublishing a parent breaks its children's URLs. Keep `PATH` in `src/sanity/lib/queries.ts` and `isPathUnique` in `src/sanity/schemaTypes/documents.ts` in sync.
 
+## Redirects
+
+Redirects are `redirect` documents in the Studio (from, to, permanent). `next.config.ts` loads them at build time, so they run in Vercel's routing layer as one-hop 308s before any page; the build fails if they cannot be loaded. Publishing a redirect needs a redeploy to take effect. The migration plan's section 3 (32 rules, including the `/2026/:path*` date archives) is in `migration/launch_plan.py`.
+
 ## Content model
 
 Pages are built from `sections`. The generic "Content" section (`richTextSection`) has a `body` of type `flow`: Portable Text plus design-system blocks (`split`, `cards`, `box`, `steps`, `timeline`, `contrast`, `team`, `priceBox`, `collage`, `buttons`, `textLink`, `group`). Paragraph and list styles map to the static site's CSS classes (see `src/components/RichText.tsx`). One-off layouts (most of Home, About, Prices, Contact, At-home) use the generic `group` block: it keeps the original tag, class and attributes, with editable text, links, images and icons inside, so they render exactly as designed. A Content section can also carry its own `baseClass`, `sectionTag`, `attrs` and `background`. Phase 2 replaces groups with dedicated components. Sanity limits documents to 20 levels of nesting, which is why groups store plain text in `text` and `<svg><use>` icons in `icon`. Shared documents: `person`, `testimonial`, `priceItem`, `priceGroup`, `category`, `promo`, `redirect`, plus the `siteSettings` singleton.
@@ -35,6 +41,10 @@ Pages are built from `sections`. The generic "Content" section (`richTextSection
 ## Blog
 
 Each article card on the site is a `post` document. A post without a `body` is not a page yet: it is left out of the build and its card links to `externalUrl` (the live article) until the article is written in the Studio, then it gets its own URL at `/{slug}/`. Feeds are `postFeedSection` (variants `featured`, `grid` with topic filter, `latest`). The post template (`src/components/blog.tsx`) builds the hero, meta bar, contents list (from H2s), body, related posts and share links from the post; the hero buttons, sidebar promo, disclaimer and the sections under every article live in Site settings → Blog. The "About the author" box shows the post's author, or Site settings → Blog → Default author (Dr Miriana Vrajitoriu) when the post has none; it uses the person's photo, role, credentials, short bio and profile link. Its styles are in `src/styles/blog.css`. Article bodies were imported from the live WordPress site with `migration/wp_posts.py` (REST API): paragraphs, H2–H4, lists, links rewritten to our routes, and tables (`articleTable`). It only fills posts that have no body, so re-running it never overwrites Studio edits.
+
+## Legal and category pages
+
+Policies (terms, privacy, complaints, safeguarding, confidentiality) and the consultation thank-you page are `page` documents with template `legal`: a navy heading band, then the `body` text in the article style (`LegalTemplate` in `src/components/blog.tsx`). Their text was imported from the live WordPress pages. Blog category pages are `/category/<slug>/` (`src/app/(site)/category/[slug]/page.tsx`): the Neuro Blog page's sections with the hero retitled from the category document (heading, intro, SEO) and the grid filtered to the category. Topic chips on the blog link to these pages, and `category` is a link target.
 
 ## Styles
 

@@ -14,8 +14,8 @@ type Route = { _id: string; path: string; hidePage?: boolean }
 
 export const getRouteMap = cache(async () => {
   const routes = await sanityFetch<Route[]>({
-    query: `*[_type in ["page", "hub", "service", "post"] && defined(slug.current)]{ _id, hidePage, "path": select(_type == "post" && !defined(body) => externalUrl, ${PATH}) }`,
-    tags: ['page', 'hub', 'service', 'post'],
+    query: `*[_type in ["page", "hub", "service", "post", "category"] && defined(slug.current)]{ _id, hidePage, "path": select(_type == "post" && !defined(body) => externalUrl, ${PATH}) }`,
+    tags: ['page', 'hub', 'service', 'post', 'category'],
   })
   return new Map(routes.map((r) => [r._id, r]))
 })

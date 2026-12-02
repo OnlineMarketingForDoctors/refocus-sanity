@@ -3,6 +3,7 @@ import { defineQuery } from 'next-sanity'
 /** Computed public path of a routed document. Keep in sync with lib/paths.ts. */
 export const PATH = `select(
   _type == "page" && slug.current == "home" => "/",
+  _type == "category" => "/category/" + slug.current + "/",
   defined(parent) => "/" + parent->slug.current + "/" + slug.current + "/",
   "/" + slug.current + "/"
 )`
@@ -127,6 +128,7 @@ export const DOC_BY_PATH_QUERY = defineQuery(`*[
   hub->{ title, shortTitle, hidePage, "path": ${PATH} },
   fromPrice->${PRICE},
   cardImage${IMAGE},
+  _type == "page" => { intro, lastUpdated, body },
   _type == "post" => {
     excerpt, subtitle, publishedAt, updatedAt, authorLabel, readingTime, externalUrl, heroImagePosition,
     coverImage${IMAGE},
@@ -146,4 +148,4 @@ export const TEAM_QUERY = defineQuery(`*[_type == "person"] | order(order asc){ 
 
 export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc)${POST_CARD}`)
 
-export const CATEGORIES_QUERY = defineQuery(`*[_type == "category"] | order(order asc, title asc){ _id, title, "slug": slug.current }`)
+export const CATEGORIES_QUERY = defineQuery(`*[_type == "category" && defined(slug.current)] | order(order asc, title asc){ _id, _updatedAt, title, "slug": slug.current, heading, description, seo }`)

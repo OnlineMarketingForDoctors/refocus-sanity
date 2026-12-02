@@ -8,7 +8,7 @@ import { Sprite } from '@/components/Sprite'
 import { getSettings } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
 import type { SanityImage } from '@/sanity/types'
-import { SITE_URL } from '@/lib/site'
+import { INDEXABLE, SITE_URL } from '@/lib/site'
 import '@/styles/globals.css'
 
 const figtree = Figtree({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-figtree', display: 'swap' })
@@ -25,9 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: s.defaultSeo?.title || s.title || 'Refocus', template: s.titleTemplate || `%s | ${s.title}` },
     description: s.defaultSeo?.description,
-    // The site must stay out of search engines until launch. This is code, not a CMS toggle,
-    // so an editor cannot switch it off by accident. vercel.json adds the X-Robots-Tag header too.
-    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+    // Out of search engines until launch: INDEXABLE needs ALLOW_INDEXING=true on the production
+    // deployment. This is code and an environment setting, never a CMS toggle.
+    robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false, googleBot: { index: false, follow: false } },
     openGraph: { siteName: s.title, locale: 'en_GB', type: 'website' },
     icons: s.favicon?.asset
       ? {

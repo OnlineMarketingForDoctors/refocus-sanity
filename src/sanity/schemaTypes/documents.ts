@@ -174,7 +174,11 @@ export const page = defineType({
       description: 'Takes this page off the site (its URL returns 404 and links to it are removed) while pages underneath it keep their URLs. Use this instead of Unpublish for a page that is the parent of other pages.',
     }),
     defineField({ name: 'hub', title: 'Category (hub)', type: 'reference', to: [{ type: 'hub' }], group: 'settings', description: 'Used for breadcrumbs and related links. Independent of the URL.' }),
-    defineField({ name: 'template', type: 'string', group: 'settings', initialValue: 'standard', options: { list: ['home', 'standard', 'prices', 'contact', 'about', 'blogIndex', 'landing'] } }),
+    defineField({ name: 'template', type: 'string', group: 'settings', initialValue: 'standard', options: { list: ['home', 'standard', 'prices', 'contact', 'about', 'blogIndex', 'landing', 'legal'] },
+      description: '"legal" is a text page (policies, terms, thank-you): a heading band and the Text field below.' }),
+    defineField({ name: 'intro', title: 'Intro (under the heading)', type: 'text', rows: 2, group: 'content', hidden: ({ parent }) => parent?.template !== 'legal' }),
+    defineField({ name: 'lastUpdated', title: 'Last updated', type: 'date', group: 'content', hidden: ({ parent }) => parent?.template !== 'legal' }),
+    defineField({ name: 'body', title: 'Text', type: 'postBody', group: 'content', hidden: ({ parent }) => parent?.template !== 'legal' }),
     defineField({ name: 'hideBreadcrumbs', type: 'boolean', group: 'settings' }),
     sectionsField,
     seoField,
@@ -339,10 +343,14 @@ export const category = defineType({
   type: 'document',
   fields: [
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'slug', type: 'slug', options: { source: 'title' } }),
+    defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, description: 'The category page lives at /category/<slug>/.' }),
     defineField({ name: 'order', type: 'number' }),
+    defineField({ name: 'heading', title: 'Page heading', type: 'string', description: 'H1 of the category page. Defaults to "<Category> articles".' }),
+    defineField({ name: 'description', title: 'Intro', type: 'text', rows: 3, description: 'Shown under the heading on the category page.' }),
+    defineField({ name: 'seo', title: 'SEO', type: 'seo' }),
   ],
   orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'title', slug: 'slug.current' }, prepare: ({ title, slug }) => ({ title, subtitle: `/category/${slug ?? ''}/` }) },
 })
 
 export const promo = defineType({
@@ -365,11 +373,14 @@ export const redirect = defineType({
   title: 'Redirect',
   type: 'document',
   fields: [
-    defineField({ name: 'from', type: 'string', description: 'Path, e.g. /old-page/', validation: (r) => r.required().custom((v) => (v?.startsWith('/') ? true : 'Must start with /')) }),
-    defineField({ name: 'to', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'permanent', type: 'boolean', initialValue: true }),
+    defineField({ name: 'from', type: 'string', description: 'Old path, e.g. /old-page/. A pattern like /2026/:path* matches everything below it.',
+      validation: (r) => r.required().custom((v) => (v?.startsWith('/') ? true : 'Must start with /')) }),
+    defineField({ name: 'to', type: 'string', description: 'New path on this site, e.g. /prices/ (or a full URL for another site).', validation: (r) => r.required() }),
+    defineField({ name: 'permanent', type: 'boolean', initialValue: true, description: 'Permanent (308, treated by Google as a 301). Leave on unless the move is temporary.' }),
+    defineField({ name: 'note', type: 'string' }),
   ],
-  preview: { select: { title: 'from', subtitle: 'to' } },
+  description: 'Redirects are applied when the site is deployed: publish, then redeploy on Vercel.',
+  preview: { select: { title: 'from', to: 'to', permanent: 'permanent' }, prepare: ({ title, to, permanent }) => ({ title, subtitle: `→ ${to ?? ''}${permanent === false ? ' (temporary)' : ''}` }) },
 })
 
 export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, priceGroup, category, promo, redirect]

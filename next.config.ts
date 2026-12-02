@@ -1,5 +1,31 @@
 import type { NextConfig } from 'next'
 
+// Keep in sync with INDEXABLE in src/lib/site.ts.
+const INDEXABLE = process.env.ALLOW_INDEXING === 'true' && process.env.VERCEL_ENV === 'production'
+
+type SanityRedirect = { from: string; to: string; permanent?: boolean }
+
+/**
+ * Redirects are edited in the Studio (Redirects) and applied at build time, so they run in Vercel's
+ * routing layer: one hop, before any page. The build fails if they cannot be loaded, rather than
+ * deploying without them.
+ */
+async function sanityRedirects() {
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '3wnr044z'
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+  const token = process.env.SANITY_API_READ_TOKEN
+  if (!token) throw new Error('SANITY_API_READ_TOKEN is not set (needed to load redirects).')
+  const query = encodeURIComponent('*[_type == "redirect" && defined(from) && defined(to)] | order(from asc){ from, to, permanent }')
+  const res = await fetch(`https://${projectId}.api.sanity.io/v2025-01-01/data/query/${dataset}?query=${query}&perspective=published`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`Could not load redirects from Sanity (${res.status}).`)
+  const { result } = (await res.json()) as { result: SanityRedirect[] }
+  return result
+    .filter((r) => r.from.startsWith('/') && r.from !== r.to)
+    .map((r) => ({ source: r.from, destination: r.to, permanent: r.permanent !== false }))
+}
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
@@ -8,11 +34,12 @@ const nextConfig: NextConfig = {
     loader: 'custom',
     loaderFile: './src/sanity/lib/imageLoader.ts',
   },
-  // The site stays out of search engines until launch. vercel.json sends the same header on Vercel;
-  // this covers `next start` and any other host. Remove both together at launch.
+  // Until launch every response is noindexed. After launch (INDEXABLE), vercel.json still noindexes
+  // every host other than refocushub.co.uk (vercel.app URLs and previews).
   async headers() {
-    return [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+    return INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
   },
+  redirects: sanityRedirects,
 }
 
 export default nextConfig

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { LegacyBehaviors } from './client/LegacyBehaviors'
 import { RevealObserver } from './client/Reveal'
 import { breadcrumbLd, faqLd, JsonLd, peopleLd, postLd, serviceLd, websiteLd } from './JsonLd'
-import { PostTemplate } from './blog'
+import { LegalTemplate, PostTemplate } from './blog'
 import { getRouteMap } from '@/sanity/lib/resolve'
 import { SectionRenderer } from './sections'
 import { getDocByPath, getSettings } from '@/sanity/lib/data'
@@ -19,7 +19,11 @@ export async function routeMetadata(segments: string[]): Promise<Metadata> {
   return {
     title: doc.path === '/' ? { absolute: title } : { absolute: title },
     description: doc.seo?.description || doc.summary || doc.excerpt,
+    // Self-referencing canonical on every page (SITE_URL + path), unless an editor sets another.
     alternates: { canonical: doc.seo?.canonical || abs(doc.path) },
+    // "Hide this page from search engines" (SEO tab) keeps a page noindexed after launch too,
+    // e.g. the consultation thank-you page.
+    ...(doc.seo?.noIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, url: abs(doc.path), images: og?.asset ? [{ url: urlFor(og).width(1200).height(630).fit('crop').url(), width: 1200, height: 630 }] : undefined },
   }
 }
@@ -59,6 +63,10 @@ export async function RoutePage({ segments }: { segments: string[] }) {
       <div className={`tpl-${doc._type === 'page' ? doc.template || 'standard' : doc._type}`} style={{ display: 'contents' }}>
         {doc._type === 'post' ? (
           <PostTemplate doc={doc} blogPath={(await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/'} SectionRenderer={SectionRenderer} />
+        ) : doc._type === 'page' && doc.template === 'legal' ? (
+          <LegalTemplate doc={doc}>
+            <SectionRenderer sections={doc.sections} />
+          </LegalTemplate>
         ) : (
           <SectionRenderer sections={doc.sections} />
         )}

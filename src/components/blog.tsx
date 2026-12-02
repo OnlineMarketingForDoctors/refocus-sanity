@@ -4,6 +4,7 @@ import { SanityImage } from './SanityImage'
 import { Body } from './flow/Flow'
 import { Deco, titleId } from './sections/Shell'
 import { getCategories, getPosts, getSettings } from '@/sanity/lib/data'
+import { getRouteMap } from '@/sanity/lib/resolve'
 import { abs } from '@/lib/site'
 import type { RoutedDoc, Section } from '@/sanity/types'
 
@@ -101,38 +102,35 @@ export async function PostFeed({ s }: { s: Section }) {
 
   const shown = s.count ? posts.slice(0, s.count) : posts
   const latest = s.variant === 'latest'
-  const categories = s.showFilter ? (await getCategories()).filter((c) => posts.some((p) => p.category?.title === c.title)) : []
+  // Topic chips link to the category pages (/category/<slug>/); "All" links to the blog index.
+  const categories = s.showFilter ? (await getCategories()).filter((c) => c.slug && all.some((p) => p.category?.title === c.title)) : []
+  const blogPath = s.showFilter ? ((await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/') : '/neuro-blog/'
+  const chips = [{ title: 'All', href: blogPath, slug: '' }, ...categories.map((c) => ({ title: c.title, href: `/category/${c.slug}/`, slug: c.slug as string }))]
+  const active = (s.activeCategory as string | undefined) ?? ''
   return (
     <section className={latest ? 'section ln-latest' : 'section bl-list'} id={s.anchorId || undefined} aria-labelledby={titleId(s)}>
       <Deco kind={s.decoration} top={s.decorationTop} />
       <div className="wrap">
         <SplitHead s={s}>
           {s.showFilter && (
-            <div className="ab-filter bl-filter" role="group" aria-label="Filter articles by topic">
-              {['All', ...categories.map((c) => c.title)].map((t, i) => (
-                <button key={t} type="button" aria-pressed={i === 0} data-filter={t}>
-                  {t}
-                </button>
+            <nav className="ab-filter bl-filter" aria-label="Browse articles by topic">
+              {chips.map((c) => (
+                <a key={c.title} href={c.href} aria-current={c.slug === active ? 'page' : undefined}>
+                  {c.title}
+                </a>
               ))}
-            </div>
+            </nav>
           )}
           {(s.ctas ?? []).map((c: any, i: number) => (
             <CtaLink key={c._key ?? i} c={c} />
           ))}
         </SplitHead>
-        <div className="bl-grid" {...(s.showFilter ? { 'data-blog-grid': '' } : {})}>
+        <div className="bl-grid">
           {shown.map((p) => (
             <PostCard key={p._id} p={p} />
           ))}
         </div>
-        {s.showFilter && s.emptyText && (
-          <p className="bl-empty" hidden>
-            {s.emptyText}{' '}
-            <button className="text-link" type="button" data-filter="All">
-              Show all articles
-            </button>
-          </p>
-        )}
+        {!shown.length && s.emptyText && <p className="bl-empty">{s.emptyText}</p>}
       </div>
     </section>
   )
@@ -449,6 +447,39 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
         </section>
       )}
       <SectionRenderer sections={settings.postSections} />
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ legal / text page template */
+
+const legalDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
+
+/** Policies, terms and simple text pages: a navy heading band, then the text in the article style. */
+export function LegalTemplate({ doc, children }: { doc: RoutedDoc; children?: React.ReactNode }) {
+  return (
+    <>
+      <section className="lg-hero on-dark" aria-labelledby="pg-title">
+        <div className="wrap">
+          <h1 id="pg-title">{doc.title}</h1>
+          {doc.intro && <p className="lede">{doc.intro}</p>}
+          {doc.lastUpdated && (
+            <p className="lg-updated">
+              Last updated <time dateTime={doc.lastUpdated}>{legalDate(doc.lastUpdated)}</time>
+            </p>
+          )}
+        </div>
+      </section>
+      {!!doc.body?.length && (
+        <section className="section lg-sec" aria-label={doc.title}>
+          <div className="wrap">
+            <article className="ar-body lg-body">
+              <RichText value={doc.body} components={articleComponents as any} />
+            </article>
+          </div>
+        </section>
+      )}
+      {children}
     </>
   )
 }
