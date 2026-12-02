@@ -234,11 +234,26 @@ export const tabsSection = section('tabsSection', 'Tabs', [
   ], preview: { select: { title: 'label', media: 'image' } } })] }),
 ])
 
+/** The human-readable site map: every published page and post, grouped like the main menu. The lists are
+ * built from the menu and the pages in the Studio, so they update when anything is published. */
+export const sitemapSection = section('sitemapSection', 'Site map', [
+  defineField({ name: 'startHeading', title: 'First group heading', type: 'string', initialValue: 'Start here' }),
+  defineField({ name: 'startLinks', title: 'First group pages', type: 'array', of: [{ type: 'link' }], description: 'Listed before the menu groups, e.g. Home and the free consultation.' }),
+  defineField({ name: 'postsHeading', title: 'Blog articles heading', type: 'string', initialValue: 'Blog articles' }),
+  defineField({ name: 'topicsHeading', title: 'Blog topics heading', type: 'string', initialValue: 'Blog topics' }),
+  defineField({ name: 'policiesHeading', title: 'Policies heading', type: 'string', initialValue: 'Policies' }),
+  defineField({ name: 'otherHeading', title: 'Other pages heading', type: 'string', initialValue: 'Other pages' }),
+  defineField({
+    name: 'exclude', title: 'Leave out these pages', type: 'array', description: 'Hidden pages and pages hidden from search engines (e.g. thank-you pages) are left out already.',
+    of: [{ type: 'reference', weak: true, to: [{ type: 'page' }, { type: 'hub' }, { type: 'service' }, { type: 'post' }] }],
+  }),
+])
+
 /** Raw HTML escape hatch for one-off homepage layouts during the parity phase. Hidden from editors' insert menu. */
 export const sectionTypes = [
   heroSection, richTextSection, cardGridSection, serviceGridSection, accordionSection, iconListSection, processSection,
   testimonialSection, pricingSection, ctaSection, teamSection, contrastSection, statementSection, calloutSection, formSection,
-  mapSection, gallerySection, productSection, tableSection, postFeedSection, newsletterSection, logoStripSection, videoSection, tabsSection,
+  mapSection, gallerySection, productSection, tableSection, postFeedSection, newsletterSection, logoStripSection, videoSection, tabsSection, sitemapSection,
 ]
 
 /** The page-builder field, grouped in the insert menu. */
@@ -255,7 +270,7 @@ export const sectionsField = defineField({
         { name: 'services', title: 'Services & people', of: ['serviceGridSection', 'processSection', 'teamSection', 'productSection'] },
         { name: 'proof', title: 'Social proof', of: ['testimonialSection', 'logoStripSection'] },
         { name: 'conversion', title: 'Conversion', of: ['ctaSection', 'pricingSection', 'formSection', 'accordionSection', 'newsletterSection', 'mapSection'] },
-        { name: 'media', title: 'Media & feeds', of: ['gallerySection', 'videoSection', 'postFeedSection'] },
+        { name: 'media', title: 'Media & feeds', of: ['gallerySection', 'videoSection', 'postFeedSection', 'sitemapSection'] },
       ],
       views: [{ name: 'list' }],
     },
