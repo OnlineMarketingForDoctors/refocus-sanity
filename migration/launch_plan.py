@@ -71,7 +71,7 @@ REDIRECTS = [
     ('/booking/', '/free-consultation/', 'Build /booking/ instead if paid bookings need their own page'),
     ('/booking-thank-you/', '/free-consultation/', ''),
     ('/2026/:path*', '/neuro-blog/', 'Date archives /2026/02/02/ … /2026/06/25/'),
-    ('/html-sitemap/', '/', 'Replaced by sitemap.xml'),
+    ('/html-sitemap/', '/sitemap/', 'Replaced by the /sitemap/ page (owner request; the plan had /)'),
 ]
 
 
