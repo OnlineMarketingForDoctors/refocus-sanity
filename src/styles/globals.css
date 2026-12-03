@@ -27,3 +27,22 @@
     --sans: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 }
+
+/*
+ * Home hero: the text lines rise into place but are never transparent. Chrome records an element for
+ * Largest Contentful Paint only when it first paints, and an element at opacity 0 does not count, so
+ * the original fade-in left the home page with no measurable LCP.
+ */
+@layer legacy {
+  .hero-copy > * { opacity: 1; animation-name: heroRise; }
+  @keyframes heroRise { from { transform: translateY(18px); } to { transform: none; } }
+}
+
+/*
+ * Carousels: the track's 4px side padding (room for card shadows) made scroll snapping move every
+ * track 4px sideways as the page loaded. Chrome treats that as a scroll and stops measuring Largest
+ * Contentful Paint, which is why the home page had none. Matching scroll padding keeps the track at 0.
+ */
+@layer legacy {
+  .carousel-track { scroll-padding-inline: 4px; }
+}

@@ -8,6 +8,7 @@ import { SectionRenderer } from '@/components/sections'
 import { getCategories, getDocByPath } from '@/sanity/lib/data'
 import { getRouteMap } from '@/sanity/lib/resolve'
 import { abs } from '@/lib/site'
+import { openGraph, shareImage } from '@/lib/share'
 import type { Section } from '@/sanity/types'
 
 /**
@@ -36,14 +37,16 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).slug)
   if (!data) return {}
-  const { category } = data
+  const { category, blog } = data
+  const settings = await getSettings()
   const path = `/category/${category.slug}/`
   const title = category.seo?.title || `${category.title} Articles | Refocus Neuro Blog`
+  const description = category.seo?.description || category.description
   return {
     title: { absolute: title },
-    description: category.seo?.description || category.description,
+    description,
     alternates: { canonical: abs(path) },
-    openGraph: { title, url: abs(path) },
+    openGraph: openGraph(settings.title, { title, description, url: abs(path), images: shareImage(blog, settings.defaultSeo?.ogImage) }),
   }
 }
 

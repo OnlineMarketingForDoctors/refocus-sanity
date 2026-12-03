@@ -28,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // deployment. This is code and an environment setting, never a CMS toggle.
     robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false, googleBot: { index: false, follow: false } },
     openGraph: { siteName: s.title, locale: 'en_GB', type: 'website' },
+    // Twitter/X falls back to each page's openGraph title, description and image.
+    twitter: { card: 'summary_large_image' },
     icons: s.favicon?.asset
       ? {
           icon: [32, 192].map((n) => ({ url: urlFor(s.favicon!).width(n).height(n).format('png').url(), sizes: `${n}x${n}`, type: 'image/png' })),

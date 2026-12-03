@@ -7,24 +7,34 @@ import { LegalTemplate, PostTemplate } from './blog'
 import { getRouteMap } from '@/sanity/lib/resolve'
 import { SectionRenderer } from './sections'
 import { getDocByPath, getSettings } from '@/sanity/lib/data'
-import { urlFor } from '@/sanity/lib/image'
 import { abs } from '@/lib/site'
+import { openGraph, shareImage } from '@/lib/share'
 import type { RoutedDoc } from '@/sanity/types'
 
 export async function routeMetadata(segments: string[]): Promise<Metadata> {
   const doc = await getDocByPath(segments)
   if (!doc) return {}
+  const settings = await getSettings()
   const title = doc.seo?.title || doc.title
-  const og = doc.seo?.ogImage ?? doc.coverImage ?? doc.cardImage
+  const description = doc.seo?.description || doc.summary || doc.excerpt
+  const post = doc._type === 'post'
   return {
     title: doc.path === '/' ? { absolute: title } : { absolute: title },
-    description: doc.seo?.description || doc.summary || doc.excerpt,
+    description,
     // Self-referencing canonical on every page (SITE_URL + path), unless an editor sets another.
     alternates: { canonical: doc.seo?.canonical || abs(doc.path) },
     // "Hide this page from search engines" (SEO tab) keeps a page noindexed after launch too,
     // e.g. the consultation thank-you page.
     ...(doc.seo?.noIndex ? { robots: { index: false, follow: true } } : {}),
-    openGraph: { title, url: abs(doc.path), images: og?.asset ? [{ url: urlFor(og).width(1200).height(630).fit('crop').format('jpg').url(), width: 1200, height: 630 }] : undefined },
+    openGraph: openGraph(settings.title, {
+      title,
+      description,
+      url: abs(doc.path),
+      images: shareImage(doc, settings.defaultSeo?.ogImage),
+      ...(post
+        ? { type: 'article', publishedTime: doc.publishedAt, modifiedTime: doc.updatedAt || doc._updatedAt, section: doc.categories?.[0]?.title }
+        : {}),
+    }),
   }
 }
 
@@ -68,8 +78,7 @@ export async function RoutePage({ segments }: { segments: string[] }) {
   const visibleTrail = !doc.hideBreadcrumbs && trail.length ? trail : undefined
   // Structured data: the LocalBusiness on the home page (a short reference to it elsewhere), the page
   // itself (WebPage; Article for posts, MedicalWebPage + MedicalProcedure for services), breadcrumbs, FAQs.
-  const ogImage = doc.seo?.ogImage ?? doc.cardImage
-  const image = ogImage?.asset ? urlFor(ogImage).width(1200).height(630).fit('crop').format('jpg').url() : undefined
+  const image = (shareImage(doc, settings.defaultSeo?.ogImage) as { url: string }[] | undefined)?.[0]?.url
   const ld: Record<string, unknown>[] = []
   if (doc.path === '/') ld.push(websiteLd(settings), localBusinessLd(settings, image))
   else ld.push(organizationRefLd(settings), breadcrumbLd(trail))
