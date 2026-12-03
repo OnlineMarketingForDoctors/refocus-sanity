@@ -26,6 +26,7 @@ const WIDTHS = [16, 24, 32, 48, 64, 96, 128, 192, 256, 320, 384, 480, 560, 640, 
 /**
  * A Sanity image through next/image, served as WebP at the size it is shown at.
  * - The srcset stops at the original's width (larger files would only be upscaled copies).
+ * - Images are lazy-loaded unless priority (preloaded) or loading="eager".
  * - Lazy images use `sizes="auto, <fallback>"`: the browser picks the file from the width the image is
  *   actually laid out at, so no image downloads much larger than it is displayed. Eager (priority) images
  *   can't use auto and rely on the `sizes` given.
@@ -40,8 +41,10 @@ export function SanityImage({ image, width, height, sizes, className, priority, 
   if (height) builder = builder.height(h).fit('crop')
   const src = builder.url()
   const svg = /\.svg(\?|$)/i.test(src)
-  const { fetchPriority, style: extraStyle, ...rest } = (extra ?? {}) as { fetchPriority?: string; style?: React.CSSProperties }
+  const { fetchPriority, style: extraStyle, ...rest } = (extra ?? {}) as { fetchPriority?: string; loading?: 'eager' | 'lazy'; style?: React.CSSProperties }
   const eager = !!priority || fetchPriority === 'high'
+  // An image can opt out of lazy loading without being preloaded (loading="eager" in its attributes).
+  const notLazy = eager || rest.loading === 'eager'
   const { props } = getImageProps({
     ...rest,
     src,
@@ -62,7 +65,7 @@ export function SanityImage({ image, width, height, sizes, className, priority, 
     widths.push(Math.min(max, 3840))
     props.srcSet = widths.map((x) => `${sanityLoader({ src, width: x })} ${x}w`).join(', ')
     const fallback = sizes || (fill ? '100vw' : `${w}px`)
-    props.sizes = eager ? fallback : `auto, ${fallback}`
+    props.sizes = notLazy ? fallback : `auto, ${fallback}`
   }
   if (eager) preload(props.src, { as: 'image', fetchPriority: 'high', imageSrcSet: props.srcSet, imageSizes: props.sizes })
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text

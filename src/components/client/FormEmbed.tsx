@@ -7,7 +7,8 @@ const SCRIPT = 'https://link.msgsndr.com/js/form_embed.js'
 /**
  * A LeadConnector form or booking calendar iframe. Its embed script sizes the iframe to its content,
  * but it only scans the page once when it loads, so it is added again each time the embed mounts
- * (client-side navigation included).
+ * (client-side navigation included). Not lazy-loaded on purpose: the embed script moves a form iframe
+ * offscreen (left: -9999px, hidden) until it has loaded, so a loading="lazy" iframe would never load.
  */
 export function FormEmbed({ src, title, height, embedId }: { src?: string; title?: string; height?: number; embedId?: string }) {
   const widgetId = src?.split(/[?#]/)[0].split('/').filter(Boolean).pop() ?? ''

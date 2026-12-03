@@ -242,6 +242,8 @@ function Group({ value }: { value: any }) {
       props.rel ??= 'noopener'
     }
   }
+  // Embedded iframes (maps, videos) load as they near the viewport unless set otherwise.
+  if (Tag === 'iframe') props.loading ??= 'lazy'
   // Links to other websites (from the link field or a raw href attribute) open in a new tab with nofollow.
   if (typeof props.href === 'string' && isExternalHref(props.href)) Object.assign(props, EXTERNAL_LINK)
   if (value.icon)
