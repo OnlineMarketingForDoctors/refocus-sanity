@@ -39,7 +39,7 @@ SERVICES = {
 PAGES = {
     # path: (template, parent)
     '/': ('home', None), '/about-us/': ('about', None), '/prices/': ('prices', None), '/contact/': ('contact', None),
-    '/free-consultation/': ('standard', None), '/at-home-brain-therapy-2/': ('standard', None), '/neurohormone-clinic/': ('standard', None),
+    '/free-consultation/': ('standard', None), '/at-home-brain-therapy-2/': ('standard', None),
     '/care-main-page/adhd-medication-treatment-pathway/': ('standard', 'care-main-page'),
     '/care-main-page/hrt-treatment-pathway/': ('standard', 'care-main-page'), '/neuro-blog/': ('blogIndex', None),
 }

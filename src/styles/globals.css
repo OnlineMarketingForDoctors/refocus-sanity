@@ -46,11 +46,3 @@
 @layer legacy {
   .carousel-track { scroll-padding-inline: 4px; }
 }
-
-/*
- * A text link added under a centred section's statement (the women's ADHD symptoms section links to the
- * NeuroHormone Clinic) sits centred below it, like the note and statement, instead of at the left edge.
- */
-@layer legacy {
-  .dx-symptoms .wrap > .text-link { display: flex; width: fit-content; max-width: 100%; margin: 22px auto 0; text-align: center; justify-content: center; }
-}
