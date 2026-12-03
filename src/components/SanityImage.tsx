@@ -1,7 +1,7 @@
 import { getImageProps } from 'next/image'
-import { preload } from 'react-dom'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
 import sanityLoader from '@/sanity/lib/imageLoader'
+import { EagerImg } from './client/EagerImg'
 import type { SanityImage as Img } from '@/sanity/types'
 
 type Props = {
@@ -26,7 +26,7 @@ const WIDTHS = [16, 24, 32, 48, 64, 96, 128, 192, 256, 320, 384, 480, 560, 640, 
 /**
  * A Sanity image through next/image, served as WebP at the size it is shown at.
  * - The srcset stops at the original's width (larger files would only be upscaled copies).
- * - Images are lazy-loaded unless priority (preloaded) or loading="eager".
+ * - Images are lazy-loaded unless priority (eager, fetchpriority=high) or loading="eager".
  * - Lazy images use `sizes="auto, <fallback>"`: the browser picks the file from the width the image is
  *   actually laid out at, so no image downloads much larger than it is displayed. Eager (priority) images
  *   can't use auto and rely on the `sizes` given.
@@ -43,7 +43,7 @@ export function SanityImage({ image, width, height, sizes, className, priority, 
   const svg = /\.svg(\?|$)/i.test(src)
   const { fetchPriority, style: extraStyle, ...rest } = (extra ?? {}) as { fetchPriority?: string; loading?: 'eager' | 'lazy'; style?: React.CSSProperties }
   const eager = !!priority || fetchPriority === 'high'
-  // An image can opt out of lazy loading without being preloaded (loading="eager" in its attributes).
+  // An image can opt out of lazy loading without being preloaded (loading="eager" in its attributes) and without a high fetch priority.
   const notLazy = eager || rest.loading === 'eager'
   const { props } = getImageProps({
     ...rest,
@@ -67,7 +67,11 @@ export function SanityImage({ image, width, height, sizes, className, priority, 
     const fallback = sizes || (fill ? '100vw' : `${w}px`)
     props.sizes = notLazy ? fallback : `auto, ${fallback}`
   }
-  if (eager) preload(props.src, { as: 'image', fetchPriority: 'high', imageSrcSet: props.srcSet, imageSizes: props.sizes })
+  // Priority images load early from the HTML itself (eager, fetchpriority=high). No preload() hint: hints
+  // travel in the RSC payload, so every prefetched page's hero would also be downloaded on the current page.
+  if (eager) Object.assign(props, { loading: 'eager', fetchPriority: 'high' })
+  // Non-lazy images go through a client component for the same reason (see EagerImg).
+  if (notLazy) return <EagerImg {...props} />
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
   return <img {...props} />
 }
