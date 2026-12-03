@@ -68,6 +68,8 @@ export default async function CategoryPage({ params }: Props) {
   ]
   return (
     <>
+      {/* Scroll anchor for client-side navigation (see RoutePage): the wrapper below has no box. */}
+      <div aria-hidden="true" style={{ height: 0 }} />
       <div className="tpl-blogIndex" style={{ display: 'contents' }}>
         <SectionRenderer sections={sections} crumbs={trail} />
       </div>

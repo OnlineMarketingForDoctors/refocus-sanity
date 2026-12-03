@@ -88,6 +88,10 @@ export async function RoutePage({ segments }: { segments: string[] }) {
 
   return (
     <>
+      {/* Scroll anchor: Next.js scrolls a new page to the top only if its first element has a box above the
+          viewport. The template wrapper below is display: contents (no box), so without this marker client-side
+          navigation kept the previous page's scroll position. */}
+      <div aria-hidden="true" style={{ height: 0 }} />
       {/* Template class for per-template legacy CSS (e.g. about.css); display: contents keeps layout unchanged. */}
       <div className={`tpl-${doc._type === 'page' ? doc.template || 'standard' : doc._type}`} style={{ display: 'contents' }}>
         {doc._type === 'post' ? (

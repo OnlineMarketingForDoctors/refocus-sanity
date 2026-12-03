@@ -61,7 +61,7 @@ Policies (terms, privacy, complaints, safeguarding, confidentiality) and the con
 
 ## Styles
 
-Phase 1 (current): the static site's `styles.css`, `pages.css` and `about.css` are ported verbatim into `src/styles/legacy/` and loaded in a `legacy` cascade layer below Tailwind's utilities. `about.css` is scoped with `:where(.tpl-about)` because the static site loaded it only on the About page; `RoutePage` wraps each page in a `display: contents` element with a `tpl-<template>` class for that. Tailwind's preflight is not loaded. Components reproduce the static markup and class names, so visual parity holds. Phase 2 refactors to Tailwind section by section; don't restyle and replatform at once.
+Phase 1 (current): the static site's `styles.css`, `pages.css` and `about.css` are ported verbatim into `src/styles/legacy/` and loaded in a `legacy` cascade layer below Tailwind's utilities. `about.css` is scoped with `:where(.tpl-about)` because the static site loaded it only on the About page; `RoutePage` wraps each page in a `display: contents` element with a `tpl-<template>` class for that. Because that wrapper has no box, `RoutePage` and the category page render an empty zero-height `div` before it: Next.js scrolls a new page to the top only when the page's first element has a box, so without it client-side navigation kept the previous scroll position. Keep it first. Tailwind's preflight is not loaded. Components reproduce the static markup and class names, so visual parity holds. Phase 2 refactors to Tailwind section by section; don't restyle and replatform at once.
 
 ## Migration
 
