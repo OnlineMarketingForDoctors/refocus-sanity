@@ -28,6 +28,8 @@ async function sanityRedirects() {
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // app/global-not-found.tsx: the 404 for addresses no route matches (e.g. /404/), in the site's layout.
+  experimental: { globalNotFound: true },
   images: {
     // All media comes from Sanity's CDN and is optimised by next/image. Never set `unoptimized`.
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io', pathname: '/images/**' }],
