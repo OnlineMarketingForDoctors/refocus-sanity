@@ -96,6 +96,7 @@ export const SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   headerCta${CTA},
   mainNav[]{ ..., link${LINK}, overviewLink${LINK}, groups[]{ ..., links[]${LINK} } },
   footerColumns[]{ ..., links[]${LINK} },
+  notFound{ ..., ctas[]${CTA}, links[]{ ..., link${LINK} } },
   legalLinks[]${LINK},
   disclaimer${RICH},
   poweredBy{ ..., logo${IMAGE} },

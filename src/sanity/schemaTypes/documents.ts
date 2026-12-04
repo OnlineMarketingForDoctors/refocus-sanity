@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { defineArrayMember, defineField, defineType, type SlugValidationContext } from 'sanity'
 import { urlFor } from '../lib/image'
 import { sectionsField } from './sections'
+import { ICONS } from './objects'
 
 const ROUTED = ['page', 'hub', 'service', 'post']
 
@@ -92,6 +93,7 @@ export const siteSettings = defineType({
     { name: 'footer', title: 'Footer' },
     { name: 'trust', title: 'Ratings & regulators' },
     { name: 'blog', title: 'Blog' },
+    { name: 'notFound', title: 'Page not found (404)' },
     { name: 'seo', title: 'SEO defaults' },
   ],
   fields: [
@@ -153,6 +155,33 @@ export const siteSettings = defineType({
       defineField({ name: 'eyebrow', type: 'string' }), defineField({ name: 'heading', type: 'string' }), defineField({ name: 'link', type: 'link' }),
     ] }),
     { ...sectionsField, name: 'postSections', title: 'Sections after every article', group: 'blog' },
+    defineField({
+      name: 'notFound', title: 'Page not found (404)', type: 'object', group: 'notFound',
+      description: 'Shown when someone opens an address that does not exist, e.g. an old link or a typo.',
+      fields: [
+        defineField({ name: 'kicker', title: 'Small heading', type: 'string', initialValue: 'Error 404' }),
+        defineField({ name: 'heading', type: 'string', validation: (r) => r.required() }),
+        defineField({ name: 'text', type: 'text', rows: 3 }),
+        defineField({ name: 'ctas', title: 'Buttons', type: 'array', of: [{ type: 'cta' }], validation: (r) => r.max(3) }),
+        defineField({ name: 'linksHeading', title: 'Suggestions heading', type: 'string' }),
+        defineField({ name: 'linksText', title: 'Suggestions intro', type: 'text', rows: 2 }),
+        defineField({
+          name: 'links', title: 'Suggested pages', type: 'array', validation: (r) => r.max(8),
+          of: [defineArrayMember({
+            type: 'object', name: 'notFoundLink',
+            fields: [
+              defineField({ name: 'icon', type: 'string', options: { list: ICONS } }),
+              defineField({ name: 'kicker', title: 'Small label', type: 'string' }),
+              defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+              defineField({ name: 'description', type: 'string' }),
+              defineField({ name: 'link', type: 'link', validation: (r) => r.required() }),
+            ],
+            preview: { select: { title: 'title', subtitle: 'kicker' } },
+          })],
+        }),
+        defineField({ name: 'helpText', title: 'Help line', type: 'string', description: 'Shown under the suggestions, before the phone number and email from Brand & contact.' }),
+      ],
+    }),
     defineField({ name: 'defaultSeo', type: 'seo', group: 'seo' }),
     defineField({ name: 'titleTemplate', type: 'string', group: 'seo', initialValue: '%s | Refocus' }),
   ],

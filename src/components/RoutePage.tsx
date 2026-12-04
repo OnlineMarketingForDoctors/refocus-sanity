@@ -11,6 +11,12 @@ import { abs } from '@/lib/site'
 import { openGraph, shareImage } from '@/lib/share'
 import type { RoutedDoc } from '@/sanity/types'
 
+/** Title and robots for the 404 page (`not-found.tsx`), its heading from Site settings → Page not found. */
+export async function notFoundMetadata(): Promise<Metadata> {
+  const s = await getSettings()
+  return { title: { absolute: [s.notFound?.heading, s.title].filter(Boolean).join(' | ') }, robots: { index: false, follow: true } }
+}
+
 export async function routeMetadata(segments: string[]): Promise<Metadata> {
   const doc = await getDocByPath(segments)
   if (!doc) return {}

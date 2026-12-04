@@ -37,6 +37,10 @@ One catch-all route (`src/app/(site)/[...path]/page.tsx`) resolves `page | hub |
 
 `/llms.txt` (`src/app/llms.txt/route.ts`, llmstxt.org format) is built from Sanity with ISR: the clinic's name, default SEO description, footer blurb and contact details from Site settings, then every page and article with its SEO description, in the same groups as the sitemap page (`getSiteGroups` in `src/lib/siteGroups.ts`, shared with the Sitemap section). It updates itself when content is published.
 
+## 404 page
+
+`src/app/(site)/not-found.tsx` renders every address that does not resolve (the catch-all route and category pages call `notFound()`), with a 404 status. Its kicker, heading, text, buttons, suggested pages (icon, label, title, description, link; shown as contact-style `ct-card`s) and help line come from Site settings → Page not found (404) (`siteSettings.notFound`); the phone number and email from Brand & contact. The tab title is the heading plus the site name, and it is `noindex` (`notFoundMetadata` in `RoutePage.tsx`; Next.js discards a page's own metadata when it calls `notFound()`, so the title has to come from `not-found.tsx`). Styles use the `nf-` prefix in `src/styles/blog.css`, on top of the legal pages' navy heading band.
+
 ## Breadcrumbs
 
 Every page but the home page shows a breadcrumb trail (`src/components/Breadcrumbs.tsx`) in small type at the bottom of its hero: Home › parent page (or the category hub, when the parent is hidden) › page. It is built in `crumbs()` in `src/components/RoutePage.tsx`, the same trail as the BreadcrumbList JSON-LD, so the two always match. A step's name is the page's "Name in breadcrumbs" (`breadcrumbTitle`), else its short name, else its title. One-off heroes (About) get the trail appended to their `*-hero-copy` group at render time; legal pages show it in their heading band; posts show Home › Neuro Blog › topic in their meta bar; category pages show Home › Neuro Blog › topic. A page's "Hide breadcrumbs" setting hides the visible trail only.

@@ -48,6 +48,16 @@ export type SiteSettings = {
   rating?: { value?: number; count?: number; source?: string; url?: string; emitSchema?: boolean }
   regulatorStrip?: SanityImage
   regulators?: { _key: string; name?: string; logo?: SanityImage; url?: string }[]
+  notFound?: {
+    kicker?: string
+    heading?: string
+    text?: string
+    ctas?: Cta[]
+    linksHeading?: string
+    linksText?: string
+    links?: { _key: string; icon?: string; kicker?: string; title?: string; description?: string; link?: Link }[]
+    helpText?: string
+  }
   defaultSeo?: Seo
   titleTemplate?: string
 }

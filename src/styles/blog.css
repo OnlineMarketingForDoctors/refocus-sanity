@@ -60,3 +60,20 @@
 .pg-crumbs a { color: rgba(255, 255, 255, 0.86); font-weight: 600; text-decoration: none; transition: color 0.2s; }
 .pg-crumbs a:hover, .pg-crumbs a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .lg-hero .pg-crumbs { margin-top: 28px; }
+
+/* 404 page: the legal heading band with a large "404", then suggested pages as contact-style cards. */
+.nf-hero { padding-bottom: 80px; overflow: hidden; }
+.nf-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 80px); }
+.nf-hero .kicker { color: var(--turquoise-light); }
+.nf-hero .btn-row { margin-top: 32px; }
+.nf-code { margin: 0; font-family: var(--serif); font-size: clamp(7rem, 17vw, 15rem); line-height: 0.9; letter-spacing: -0.04em; color: rgba(255, 255, 255, 0.12); user-select: none; }
+.nf-o { color: var(--turquoise); opacity: 0.85; }
+.nf-links .section-head { margin-bottom: 40px; }
+.nf-cards li { list-style: none; }
+.nf-help { margin: 40px 0 0; text-align: center; color: var(--ink-soft); }
+.nf-help a { font-weight: 800; color: var(--raspberry); text-decoration: none; }
+.nf-help a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .nf-hero-inner { grid-template-columns: 1fr; }
+  .nf-code { order: -1; font-size: 6.5rem; }
+}
