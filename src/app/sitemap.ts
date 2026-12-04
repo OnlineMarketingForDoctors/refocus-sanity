@@ -8,8 +8,8 @@ export const revalidate = 60
 
 /**
  * sitemap.xml: every published page, hub, service and written blog post, plus the blog category
- * pages. Leaves out hidden pages (hidePage), posts without a body and pages marked
- * "Hide this page from search engines" (e.g. the consultation thank-you page).
+ * pages. Leaves out hidden pages (hidePage), posts without a body and pages and categories
+ * marked "Hide this page from search engines" (the thank-you pages).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const docs = await sanityFetch<{ path: string; updated: string }[]>({
@@ -20,6 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categories = await getCategories()
   return [
     ...docs.map((d) => ({ url: abs(d.path), lastModified: d.updated })),
-    ...categories.filter((c) => c.slug).map((c) => ({ url: abs(`/category/${c.slug}/`), lastModified: c._updatedAt })),
+    ...categories.filter((c) => c.slug && !c.seo?.noIndex).map((c) => ({ url: abs(`/category/${c.slug}/`), lastModified: c._updatedAt })),
   ]
 }

@@ -46,6 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: abs(path) },
+    // SEO → "Hide this page from search engines" keeps it noindexed after launch too.
+    ...(category.seo?.noIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: openGraph(settings.title, { title, description, url: abs(path), images: shareImage(blog, settings.defaultSeo?.ogImage) }),
   }
 }

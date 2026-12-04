@@ -79,7 +79,7 @@ export const seo = defineType({
     defineField({ name: 'title', type: 'string', validation: (r) => r.max(70).warning('Keep under 60–70 characters') }),
     defineField({ name: 'description', type: 'text', rows: 3, validation: (r) => r.max(170).warning('Keep under 160 characters') }),
     defineField({ name: 'ogImage', title: 'Social share image', type: 'image' }),
-    defineField({ name: 'noIndex', title: 'Hide this page from search engines', type: 'boolean', initialValue: false, description: 'The whole site is no-indexed until launch regardless of this setting.' }),
+    defineField({ name: 'noIndex', title: 'Hide this page from search engines', type: 'boolean', initialValue: false, description: 'Keeps this page out of Google and other search engines, also after the site launches (use it for thank-you pages). It also leaves the page out of the sitemaps and llms.txt. Until launch the whole site is hidden from search engines anyway.' }),
     defineField({ name: 'canonical', type: 'url' }),
   ],
 })
