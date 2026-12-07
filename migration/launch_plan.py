@@ -73,6 +73,19 @@ REDIRECTS = [
     ('/booking-thank-you/', '/free-consultation/', ''),
     ('/2026/:path*', '/neuro-blog/', 'Date archives /2026/02/02/ … /2026/06/25/'),
     ('/html-sitemap/', '/sitemap/', 'Replaced by the /sitemap/ page (owner request; the plan had /)'),
+    # Extra old WordPress URLs found by crawling refocushub.co.uk (feeds, archives, pagination, WooCommerce)
+    ('/assessments/', '/diagnosis-main-page/', 'Old link from the WordPress home page'),
+    ('/feed/', '/neuro-blog/', 'WordPress RSS feed'),
+    ('/comments/feed/', '/neuro-blog/', 'WordPress comments feed'),
+    ('/:path+/feed/', '/:path+/', 'WordPress per-page and per-post feeds'),
+    ('/page/:n/', '/neuro-blog/', 'WordPress blog pagination'),
+    ('/neuro-blog/page/:n/', '/neuro-blog/', 'WordPress blog pagination'),
+    ('/category/:slug/page/:n/', '/category/:slug/', 'WordPress category pagination'),
+    ('/category/uncategorized/', '/neuro-blog/', 'Default WordPress category'),
+    ('/tag/:path*', '/neuro-blog/', 'WordPress tag archives'),
+    ('/author/:path*', '/neuro-blog/', 'WordPress author archives'),
+    ('/checkout/', '/prices/', 'WooCommerce checkout'),
+    ('/my-account/', '/prices/', 'WooCommerce account page'),
 ]
 
 

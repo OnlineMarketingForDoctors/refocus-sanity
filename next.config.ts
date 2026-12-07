@@ -23,6 +23,8 @@ async function sanityRedirects() {
   const { result } = (await res.json()) as { result: SanityRedirect[] }
   return result
     .filter((r) => r.from.startsWith('/') && r.from !== r.to)
+    // Exact paths first, then patterns (/:path+/feed/ etc.): Next.js applies the first rule that matches.
+    .sort((a, b) => Number(a.from.includes(':')) - Number(b.from.includes(':')))
     .map((r) => ({ source: r.from, destination: r.to, permanent: r.permanent !== false }))
 }
 
