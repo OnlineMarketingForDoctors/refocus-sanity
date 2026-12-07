@@ -1,7 +1,9 @@
 import { SITE_URL } from './site'
 
 /** Hosts that are this site: links to them are internal (no new tab, no nofollow). */
-const OWN_HOSTS = new Set(['refocushub.co.uk', 'www.refocushub.co.uk', new URL(SITE_URL).host])
+const OWN_HOSTS = new Set(
+  ['refocushub.co.uk', 'www.refocushub.co.uk', new URL(SITE_URL).host, process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL].filter(Boolean) as string[],
+)
 
 /** True for an http(s) link to another website. */
 export function isExternalHref(href?: string | null): boolean {
