@@ -18,5 +18,4 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem('category').title('Blog categories'),
       S.documentTypeListItem('promo').title('Promo banners'),
-      S.documentTypeListItem('redirect').title('Redirects'),
     ])

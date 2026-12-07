@@ -95,6 +95,7 @@ export const siteSettings = defineType({
     { name: 'blog', title: 'Blog' },
     { name: 'notFound', title: 'Page not found (404)' },
     { name: 'seo', title: 'SEO defaults' },
+    { name: 'redirects', title: 'Redirects' },
   ],
   fields: [
     defineField({ name: 'title', title: 'Site name', type: 'string', group: 'brand', validation: (r) => r.required() }),
@@ -184,6 +185,18 @@ export const siteSettings = defineType({
     }),
     defineField({ name: 'defaultSeo', type: 'seo', group: 'seo' }),
     defineField({ name: 'titleTemplate', type: 'string', group: 'seo', initialValue: '%s | Refocus' }),
+    defineField({
+      name: 'redirects', title: 'Redirects', type: 'array', group: 'redirects', of: [{ type: 'redirectRule' }],
+      description: 'Old addresses sent to new ones. They take effect when the site is next deployed: publish, then redeploy on Vercel. Exact addresses are checked before patterns.',
+      validation: (r) => r.custom((rules?: { from?: string }[]) => {
+        const seen = new Set<string>()
+        for (const f of (rules ?? []).map((x) => x.from).filter(Boolean) as string[]) {
+          if (seen.has(f)) return `${f} is listed more than once`
+          seen.add(f)
+        }
+        return true
+      }),
+    }),
   ],
   preview: { prepare: () => ({ title: 'Site settings' }) },
 })
@@ -400,10 +413,10 @@ export const promo = defineType({
   ],
 })
 
-export const redirect = defineType({
-  name: 'redirect',
+export const redirectRule = defineType({
+  name: 'redirectRule',
   title: 'Redirect',
-  type: 'document',
+  type: 'object',
   fields: [
     defineField({ name: 'from', type: 'string', description: 'Old path, e.g. /old-page/. A pattern like /2026/:path* matches everything below it.',
       validation: (r) => r.required().custom((v) => (v?.startsWith('/') ? true : 'Must start with /')) }),
@@ -411,9 +424,8 @@ export const redirect = defineType({
     defineField({ name: 'permanent', type: 'boolean', initialValue: true, description: 'Permanent (308, treated by Google as a 301). Leave on unless the move is temporary.' }),
     defineField({ name: 'note', type: 'string' }),
   ],
-  description: 'Redirects are applied when the site is deployed: publish, then redeploy on Vercel.',
-  preview: { select: { title: 'from', to: 'to', permanent: 'permanent' }, prepare: ({ title, to, permanent }) => ({ title, subtitle: `→ ${to ?? ''}${permanent === false ? ' (temporary)' : ''}` }) },
+  preview: { select: { title: 'from', to: 'to', permanent: 'permanent', note: 'note' }, prepare: ({ title, to, permanent, note }) => ({ title, subtitle: `→ ${to ?? ''}${permanent === false ? ' (temporary)' : ''}${note ? ` · ${note}` : ''}` }) },
 })
 
-export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, priceGroup, category, promo, redirect]
+export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, priceGroup, category, promo, redirectRule]
 export const SINGLETONS = ['siteSettings']

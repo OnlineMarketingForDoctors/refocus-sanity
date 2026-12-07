@@ -6,6 +6,7 @@ Idempotent: each step checks the current state first, and edits to existing docu
 guarded by ifRevisionID, so edits made in the Studio are never overwritten.
 """
 import argparse
+import uuid
 import html
 import pathlib
 import re
@@ -161,6 +162,32 @@ def main():
         if sets:
             muts.append({'patch': {'id': c['_id'], 'ifRevisionID': c['_rev'], 'set': sets}})
             log.append(f"category /category/{c['slug']}/: {', '.join(sets)}")
+
+    api.mutate(muts, dry_run=args.dry_run)
+    muts = []
+
+    # 6. Footer: Confidentiality policy. (The plan's NeuroHormone Clinic menu link was dropped with the page.)
+    st = get('siteSettings')
+    nav = st['mainNav']
+    changed = []
+    legal = st.get('legalLinks') or []
+    if not any('confidentiality' in (l.get('href') or '') + str((l.get('internal') or {}).get('_ref', '')) for l in legal):
+        legal.append({**internal('Confidentiality', 'page-confidentiality-policy'), '_key': key()})
+        changed.append('legalLinks')
+    if changed:
+        muts.append({'patch': {'id': 'siteSettings', 'ifRevisionID': st['_rev'], 'set': {'mainNav': nav, 'legalLinks': legal}}})
+        log.append(f'site settings: {", ".join(changed)}')
+
+    # 7. (Removed) The women's ADHD page linked to the NeuroHormone Clinic; dropped with the page.
+
+    # 8. Redirects (section 3): appended to Site settings → Redirects (siteSettings.redirects).
+    existing = set(api.query('*[_id == "siteSettings"][0].redirects[].from') or [])
+    rules = [{'_key': uuid.uuid4().hex[:12], '_type': 'redirectRule', 'from': frm, 'to': to, 'permanent': True, **({'note': note} if note else {})}
+             for frm, to, note in REDIRECTS if frm not in existing]
+    if rules:
+        muts.append({'patch': {'id': 'siteSettings', 'setIfMissing': {'redirects': []}}})
+        muts.append({'patch': {'id': 'siteSettings', 'insert': {'after': 'redirects[-1]', 'items': rules}}})
+        log.append(f'{len(rules)} redirects')
 
     api.mutate(muts, dry_run=args.dry_run)
     muts = []
