@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     loaderFile: './src/sanity/lib/imageLoader.ts',
   },
   // Until launch every response is noindexed. After launch (INDEXABLE), vercel.json still noindexes
-  // every host other than refocushub.co.uk (vercel.app URLs and previews).
+  // every host other than refocushub.co.uk and www.refocushub.co.uk (vercel.app URLs and previews).
   async headers() {
     return INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
   },

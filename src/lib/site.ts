@@ -1,9 +1,9 @@
 /**
  * Public site URL, used for canonical tags, og:url, the sitemap, llms.txt and structured data.
- * Every Vercel deployment (production and previews) declares the live domain, refocushub.co.uk, so each
+ * Every Vercel deployment (production and previews) declares the live domain, www.refocushub.co.uk (refocushub.co.uk redirects there), so each
  * page's canonical is already its final address; local builds use localhost. NEXT_PUBLIC_SITE_URL overrides it.
  */
-export const LIVE_URL = 'https://refocushub.co.uk'
+export const LIVE_URL = 'https://www.refocushub.co.uk'
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? LIVE_URL : 'http://localhost:3000')).replace(/\/$/, '')
 export const abs = (path: string) => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 
