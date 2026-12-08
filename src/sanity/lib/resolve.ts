@@ -30,6 +30,9 @@ function priceAmount(item: any, show = 'price'): string {
   return item.priceText || gbp(item.price)
 }
 
+/** Site settings a group can take an attribute from: setting name → attribute. */
+const SETTING_ATTRS: Record<string, string> = { mapEmbedUrl: 'src' }
+
 function walk(node: any, visit: (o: any) => void) {
   if (Array.isArray(node)) node.forEach((n) => walk(n, visit))
   else if (node && typeof node === 'object') {
@@ -42,6 +45,7 @@ export async function resolveTree<T>(tree: T): Promise<T> {
   if (!tree) return tree
   const routes = await getRouteMap()
   const refs = new Set<string>()
+  const settingGroups: any[] = []
   walk(tree, (o) => {
     // Internal links: set href from the target's current path; hidden or missing targets get none.
     if (o.kind === 'internal' && o.internal) {
@@ -53,7 +57,21 @@ export async function resolveTree<T>(tree: T): Promise<T> {
     }
     if (o._type === 'priceOption' && o.price?._ref) refs.add(o.price._ref)
     if (o._type === 'block') for (const m of o.markDefs ?? []) if (m._type === 'priceLink' && m.price?._ref) refs.add(m.price._ref)
+    if (o._type === 'group' && o.attrs?.some((a: any) => a.name === 'data-setting')) settingGroups.push(o)
   })
+  // Groups with a data-setting attribute take a value from Site settings (the Contact map's src = mapEmbedUrl).
+  if (settingGroups.length) {
+    const settings = await sanityFetch<{ mapEmbedUrl?: string } | null>({ query: `*[_id == "siteSettings"][0]{ mapEmbedUrl }`, tags: ['siteSettings'] })
+    for (const g of settingGroups) {
+      const key = g.attrs.find((a: any) => a.name === 'data-setting').value
+      const attr = SETTING_ATTRS[key]
+      const value = attr && (settings as any)?.[key]
+      // The data-setting attribute becomes the real one, in the same place.
+      g.attrs = g.attrs
+        .filter((a: any) => a.name !== attr)
+        .flatMap((a: any) => (a.name !== 'data-setting' ? [a] : value ? [{ ...a, name: attr, value }] : []))
+    }
+  }
   if (refs.size) {
     const docs = await sanityFetch<any[]>({ query: `*[_id in $ids]`, params: { ids: [...refs] }, tags: ['person', 'priceItem'] })
     const byId = new Map(docs.map((d) => [d._id, d]))

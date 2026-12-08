@@ -114,7 +114,7 @@ export const siteSettings = defineType({
     defineField({ name: 'geo', type: 'geopoint', group: 'brand' }),
     defineField({ name: 'openingHoursText', title: 'Opening hours (as shown)', type: 'array', group: 'brand', of: [{ type: 'string' }], description: 'One line each, e.g. "Monday to Friday, 9am to 6pm"' }),
     defineField({ name: 'openingHours', title: 'Opening hours (structured data)', type: 'array', group: 'brand', of: [{ type: 'string' }], description: 'schema.org format, e.g. "Mo-Fr 09:00-18:00"' }),
-    defineField({ name: 'mapEmbedUrl', title: 'Google Maps embed URL', type: 'url', group: 'brand' }),
+    defineField({ name: 'mapEmbedUrl', title: 'Google Maps embed URL', type: 'url', group: 'brand', description: 'The map on the Contact page. In Google Maps: Share → Embed a map → copy the address inside src="…".' }),
     defineField({ name: 'mapLink', title: 'Google Business Profile link', type: 'url', group: 'brand' }),
     defineField({ name: 'social', type: 'array', group: 'brand', of: [defineArrayMember({ type: 'object', name: 'socialLink', fields: [
       defineField({ name: 'network', type: 'string', options: { list: ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'tiktok'] } }),
@@ -321,7 +321,6 @@ export const person = defineType({
     defineField({ name: 'photo', type: 'imageWithAlt' }),
     defineField({ name: 'shortBio', title: 'Short bio', type: 'text', rows: 3, description: 'Two or three sentences. Used in the "About the author" box on blog posts.' }),
     defineField({ name: 'profileLink', title: 'Profile link', type: 'link', description: 'Where "Read full profile" goes, e.g. the About page team section.' }),
-    defineField({ name: 'bio', type: 'richText' }),
     defineField({ name: 'team', type: 'string', options: { list: ['clinical', 'neuroscience', 'admin'] } }),
     defineField({ name: 'tags', title: 'Services (for filtering)', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
     defineField({ name: 'showOnHomepage', type: 'boolean', initialValue: false }),

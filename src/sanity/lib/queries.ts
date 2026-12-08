@@ -44,7 +44,7 @@ const FLOW = `[]{ ${FLOW_MEMBER}, _type == "split" => { ..., media[]{ ${FLOW_MEM
 
 const CARD_DOC = `{ _id, _type, title, shortTitle, summary, icon, hidePage, "path": select(hidePage == true => null, ${PATH}), cardImage${IMAGE} }`
 
-const PERSON = `{ _id, name, role, credentials, shortBio, bio${RICH}, team, tags, photo${IMAGE}, sameAs, profileLink${LINK} }`
+const PERSON = `{ _id, name, role, credentials, shortBio, team, tags, photo${IMAGE}, sameAs, profileLink${LINK} }`
 
 const PRICE = `{ _id, name, price, priceText, wasPrice, note, includes }`
 
@@ -144,7 +144,7 @@ export const DOC_BY_PATH_QUERY = defineQuery(`*[
 
 export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial"] | order(order asc, _createdAt asc){ _id, author, quote, rating, source, date, tags }`)
 
-export const TEAM_QUERY = defineQuery(`*[_type == "person"] | order(order asc){ ..., photo${IMAGE}, bio${RICH} }`)
+export const TEAM_QUERY = defineQuery(`*[_type == "person"] | order(order asc){ ..., photo${IMAGE} }`)
 
 export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc)${POST_CARD}`)
 
