@@ -351,7 +351,13 @@ export function initLegacy() {
       shot.addEventListener('click', function () {
         opener = shot;
         var img = shot.querySelector('img');
-        lbImg.src = shot.getAttribute('data-full');
+        // The photo comes from Sanity: open the largest file in the thumbnail's srcset (the static
+        // site's data-full paths do not exist here).
+        var largest = (img.getAttribute('srcset') || '').split(',').map(function (c) {
+          var parts = c.trim().split(/\s+/);
+          return { url: parts[0], w: parseInt(parts[1], 10) || 0 };
+        }).sort(function (x, y) { return y.w - x.w; })[0];
+        lbImg.src = (largest && largest.url) || img.currentSrc || img.src;
         lbImg.alt = img.alt;
         lbCap.textContent = img.alt;
         lb.showModal();
