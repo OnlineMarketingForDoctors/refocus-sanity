@@ -24,6 +24,9 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [openSub, setOpenSub] = useState<string | null>(null)
+  // A dropdown whose link was just clicked stays shut while the pointer is still over it (the CSS
+  // opens dropdowns on :hover and :focus-within), until the pointer leaves that menu item.
+  const [closedSub, setClosedSub] = useState<string | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const pathname = usePathname()
   const current = (href?: string) => (href && href === pathname ? ('page' as const) : undefined)
@@ -54,6 +57,8 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
     if ((e.target as Element).closest('a')) {
       setMenuOpen(false)
       setOpenSub(null)
+      setClosedSub((e.target as Element).closest('.has-sub')?.getAttribute('data-key') ?? null)
+      ;(document.activeElement as HTMLElement | null)?.blur()
     }
   }
 
@@ -85,8 +90,10 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
               return (
                 <li
                   key={item.key}
-                  className={`has-sub${open ? ' is-open' : ''}`}
+                  data-key={item.key}
+                  className={`has-sub${open ? ' is-open' : ''}${closedSub === item.key ? ' is-closed' : ''}`}
                   onMouseLeave={() => {
+                    if (closedSub === item.key) setClosedSub(null)
                     if (window.matchMedia('(min-width: 1400px)').matches) setOpenSub(null)
                   }}
                 >
@@ -98,6 +105,7 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
                     aria-label={`Show ${label} pages`}
                     onClick={(e) => {
                       e.stopPropagation()
+                      setClosedSub(null)
                       setOpenSub(open ? null : item.key)
                     }}
                   />

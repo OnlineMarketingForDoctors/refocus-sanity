@@ -46,3 +46,11 @@
 @layer legacy {
   .carousel-track { scroll-padding-inline: 4px; }
 }
+
+/*
+ * Desktop menu: after a dropdown link is clicked, the dropdown closes even though the pointer is still
+ * over it (HeaderClient adds .is-closed until the pointer leaves the menu item).
+ */
+@media (min-width: 1400px) {
+  .main-nav .has-sub.is-closed > .sub { opacity: 0; visibility: hidden; transform: translate(-50%, 8px); }
+}
