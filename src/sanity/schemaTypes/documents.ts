@@ -102,9 +102,14 @@ export const siteSettings = defineType({
     { name: 'notFound', title: 'Page not found (404)' },
     { name: 'seo', title: 'SEO defaults' },
     { name: 'redirects', title: 'Redirects' },
+    { name: 'tracking', title: 'Tracking' },
   ],
   fields: [
     defineField({ name: 'title', title: 'Site name', type: 'string', group: 'brand', validation: (r) => r.required() }),
+    defineField({
+      name: 'headCode', title: 'Code at the top of <head>', type: 'text', rows: 12, group: 'tracking',
+      description: 'Added to every page immediately after <head>, e.g. the Google Tag Manager tag. Only <script>, <noscript>, <style>, <meta> and <link> tags are used. Changes go live within a minute of publishing.',
+    }),
     defineField({ name: 'legalName', type: 'string', group: 'brand' }),
     defineField({ name: 'logo', type: 'imageWithAlt', group: 'brand' }),
     defineField({ name: 'favicon', title: 'Favicon (square, at least 512×512 PNG)', type: 'image', group: 'brand' }),

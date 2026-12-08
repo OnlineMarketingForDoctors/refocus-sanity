@@ -35,6 +35,7 @@ export type SiteSettings = {
   openingHours?: string[]
   openingHoursText?: string[]
   mapEmbedUrl?: string
+  headCode?: string
   mapLink?: string
   social?: { _key: string; network?: string; url?: string }[]
   headerCta?: Cta

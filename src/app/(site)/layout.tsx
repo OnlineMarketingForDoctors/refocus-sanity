@@ -4,6 +4,7 @@ import { HeaderClient, type HeaderNavItem } from '@/components/client/HeaderClie
 import { ToTop } from '@/components/client/ToTop'
 import { Footer } from '@/components/Footer'
 import { Sprite } from '@/components/Sprite'
+import { HeadCode } from '@/components/HeadCode'
 import { getSettings } from '@/sanity/lib/data'
 import { imageDimensions, urlFor } from '@/sanity/lib/image'
 import type { SanityImage } from '@/sanity/types'
@@ -56,6 +57,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   }))
   return (
     <html lang="en-GB" className={`js ${figtree.variable} ${newsreader.variable}`}>
+      <head>
+        <HeadCode code={s.headCode} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
