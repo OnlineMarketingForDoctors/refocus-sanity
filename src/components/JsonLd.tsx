@@ -24,7 +24,7 @@ export function localBusinessLd(s: SiteSettings, image?: string): Thing {
     '@id': ORG_ID,
     name: s.title,
     legalName: s.legalName,
-    url: SITE_URL,
+    url: abs('/'),
     logo: s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined,
     image: image || (s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined),
     telephone: s.phone,
@@ -54,7 +54,7 @@ export function organizationRefLd(s: SiteSettings): Thing {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: s.title,
-    url: SITE_URL,
+    url: abs('/'),
     logo: s.logo?.asset ? urlFor(s.logo).width(600).format('png').url() : undefined,
     sameAs: s.social?.map((x) => x.url).filter(Boolean),
   }
@@ -82,7 +82,7 @@ export function webPageLd(
 }
 
 export function websiteLd(s: SiteSettings): Thing {
-  return { '@type': 'WebSite', '@id': SITE_ID, url: SITE_URL, name: s.title, publisher: { '@id': ORG_ID }, inLanguage: 'en-GB' }
+  return { '@type': 'WebSite', '@id': SITE_ID, url: abs('/'), name: s.title, publisher: { '@id': ORG_ID }, inLanguage: 'en-GB' }
 }
 
 export function breadcrumbLd(crumbs: { name: string; path: string }[]): Thing {
