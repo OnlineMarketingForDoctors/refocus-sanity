@@ -1,3 +1,4 @@
+import { categoryPath } from '@/sanity/lib/queries'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LegacyBehaviors } from './client/LegacyBehaviors'
@@ -56,7 +57,7 @@ export function crumbs(doc: RoutedDoc, blogPath = '/neuro-blog/') {
   if (doc._type === 'post') {
     list.push({ name: 'Neuro Blog', path: blogPath })
     const topic = doc.categories?.[0]
-    if (topic?.slug) list.push({ name: topic.title, path: `/category/${topic.slug}/` })
+    if (topic?.slug) list.push({ name: topic.title, path: categoryPath(topic.slug) })
     list.push({ name: doc.title ?? '', path: doc.path })
     return list
   }

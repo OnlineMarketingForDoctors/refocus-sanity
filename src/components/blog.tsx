@@ -1,3 +1,4 @@
+import { categoryPath } from '@/sanity/lib/queries'
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { CmsLink, CtaLink, Icon } from './CmsLink'
 import { RichText, blockText, slugify } from './RichText'
@@ -104,10 +105,10 @@ export async function PostFeed({ s }: { s: Section }) {
 
   const shown = s.count ? posts.slice(0, s.count) : posts
   const latest = s.variant === 'latest'
-  // Topic chips link to the category pages (/category/<slug>/); "All" links to the blog index.
+  // Topic chips link to the category pages (/neuro-blog/category/<slug>/); "All" links to the blog index.
   const categories = s.showFilter ? (await getCategories()).filter((c) => c.slug && all.some((p) => p.category?.title === c.title)) : []
   const blogPath = s.showFilter ? ((await getRouteMap()).get('page-neuro-blog')?.path ?? '/neuro-blog/') : '/neuro-blog/'
-  const chips = [{ title: 'All', href: blogPath, slug: '' }, ...categories.map((c) => ({ title: c.title, href: `/category/${c.slug}/`, slug: c.slug as string }))]
+  const chips = [{ title: 'All', href: blogPath, slug: '' }, ...categories.map((c) => ({ title: c.title, href: categoryPath(c.slug as string), slug: c.slug as string }))]
   const active = (s.activeCategory as string | undefined) ?? ''
   return (
     <section className={latest ? 'section ln-latest' : 'section bl-list'} id={s.anchorId || undefined} aria-labelledby={titleId(s)}>
@@ -365,7 +366,7 @@ export async function PostTemplate({ doc, blogPath, SectionRenderer }: { doc: Ro
             {category && (
               <>
                 <span aria-hidden="true">/</span>
-                <a href={category.slug ? `/category/${category.slug}/` : `${blogPath}?topic=${encodeURIComponent(category.title)}`}>{category.title}</a>
+                <a href={category.slug ? categoryPath(category.slug) : `${blogPath}?topic=${encodeURIComponent(category.title)}`}>{category.title}</a>
               </>
             )}
           </nav>

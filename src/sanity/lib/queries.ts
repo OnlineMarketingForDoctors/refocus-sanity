@@ -3,6 +3,9 @@ import { defineQuery } from 'next-sanity'
 /** Blog posts live under the Neuro Blog page: /neuro-blog/{slug}/. */
 export const BLOG_SLUG = 'neuro-blog'
 
+/** Blog category pages: /neuro-blog/category/{slug}/ (route folder src/app/(site)/neuro-blog/category/). */
+export const categoryPath = (slug: string) => `/${BLOG_SLUG}/category/${slug}/`
+
 /**
  * Computed public path of a routed document. Keep in sync with PARENT_SLUG below and isPathUnique in
  * schemaTypes/documents.ts.
@@ -10,7 +13,7 @@ export const BLOG_SLUG = 'neuro-blog'
 export const PATH = `select(
   _type == "page" && slug.current == "home" => "/",
   _type == "post" => "/${BLOG_SLUG}/" + slug.current + "/",
-  _type == "category" => "/category/" + slug.current + "/",
+  _type == "category" => "/${BLOG_SLUG}/category/" + slug.current + "/",
   defined(parent) => "/" + parent->slug.current + "/" + slug.current + "/",
   "/" + slug.current + "/"
 )`

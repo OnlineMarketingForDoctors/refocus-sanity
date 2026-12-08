@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { sanityFetch } from '@/sanity/lib/client'
 import { getCategories } from '@/sanity/lib/data'
-import { PATH } from '@/sanity/lib/queries'
+import { categoryPath, PATH } from '@/sanity/lib/queries'
 import { abs } from '@/lib/site'
 
 export const revalidate = 60
@@ -20,6 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categories = await getCategories()
   return [
     ...docs.map((d) => ({ url: abs(d.path), lastModified: d.updated })),
-    ...categories.filter((c) => c.slug && !c.seo?.noIndex).map((c) => ({ url: abs(`/category/${c.slug}/`), lastModified: c._updatedAt })),
+    ...categories.filter((c) => c.slug && !c.seo?.noIndex).map((c) => ({ url: abs(categoryPath(c.slug as string)), lastModified: c._updatedAt })),
   ]
 }

@@ -10,9 +10,10 @@ import { getRouteMap } from '@/sanity/lib/resolve'
 import { abs } from '@/lib/site'
 import { openGraph, shareImage } from '@/lib/share'
 import type { Section } from '@/sanity/types'
+import { categoryPath } from '@/sanity/lib/queries'
 
 /**
- * Blog category pages (/category/<slug>/): the Neuro Blog page's own sections, with the hero
+ * Blog category pages (/neuro-blog/category/<slug>/): the Neuro Blog page's own sections, with the hero
  * retitled for the category, the featured post dropped and the article grid filtered to the
  * category. Title, intro and SEO come from the category document.
  */
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {}
   const { category, blog } = data
   const settings = await getSettings()
-  const path = `/category/${category.slug}/`
+  const path = categoryPath(category.slug as string)
   const title = category.seo?.title || `${category.title} Articles | Refocus Neuro Blog`
   const description = category.seo?.description || category.description
   return {
@@ -65,7 +66,7 @@ export default async function CategoryPage({ params }: Props) {
         return { ...s, source: 'category', category: { _id: category._id, title: category.title }, skip: 0, activeCategory: category.slug, heading: `All ${category.title} articles`, emptyText: s.emptyText || 'No articles in this topic yet.' }
       return s
     })
-  const path = `/category/${category.slug}/`
+  const path = categoryPath(category.slug as string)
   const trail = [
     { name: 'Home', path: '/' },
     { name: 'Neuro Blog', path: blogPath },

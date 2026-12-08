@@ -20,6 +20,8 @@ async function isPathUnique(slug: string, context: SlugValidationContext) {
   const parentRef = (document as { parent?: { _ref?: string } }).parent?._ref ?? null
   const parent = document._type === 'post' ? BLOG_SLUG
     : parentRef ? (await client.fetch<string | null>(`*[_id == $ref][0].slug.current`, { ref: parentRef })) ?? '' : ''
+  // /neuro-blog/category/ is the folder of the blog category pages.
+  if (parent === BLOG_SLUG && slug === 'category') return false
   const count = await client.fetch<number>(
     `count(*[_type in $types && slug.current == $slug && !(_id in [$id, $draft]) && ${PARENT_SLUG} == $parent])`,
     { types: ROUTED, slug, id, draft: `drafts.${id}`, parent },
@@ -377,14 +379,14 @@ export const category = defineType({
   type: 'document',
   fields: [
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, description: 'The category page lives at /category/<slug>/.' }),
+    defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, description: 'The category page lives at /neuro-blog/category/<slug>/.' }),
     defineField({ name: 'order', type: 'number' }),
     defineField({ name: 'heading', title: 'Page heading', type: 'string', description: 'H1 of the category page. Defaults to "<Category> articles".' }),
     defineField({ name: 'description', title: 'Intro', type: 'text', rows: 3, description: 'Shown under the heading on the category page.' }),
     defineField({ name: 'seo', title: 'SEO', type: 'seo' }),
   ],
   orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
-  preview: { select: { title: 'title', slug: 'slug.current' }, prepare: ({ title, slug }) => ({ title, subtitle: `/category/${slug ?? ''}/` }) },
+  preview: { select: { title: 'title', slug: 'slug.current' }, prepare: ({ title, slug }) => ({ title, subtitle: `/neuro-blog/category/${slug ?? ''}/` }) },
 })
 
 export const redirectRule = defineType({
