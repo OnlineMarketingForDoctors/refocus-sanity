@@ -5,7 +5,7 @@ import { loadRedirects, redirectsHash } from '@/lib/redirects'
 
 /**
  * Sanity webhook target. Configure in sanity.io/manage → API → Webhooks:
- * URL https://<site>/api/revalidate, trigger on create/update/delete, projection {_type},
+ * URL https://<site>/api/revalidate/ (with the slash: without it the site answers with a 308), trigger on create/update/delete, projection {_type},
  * secret = SANITY_REVALIDATE_SECRET. Every query is tagged "sanity", so any publish refreshes the site.
  * expire: 0 means the next visitor gets the new content, not one more stale copy.
  *
