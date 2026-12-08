@@ -1,8 +1,15 @@
 import { defineQuery } from 'next-sanity'
 
-/** Computed public path of a routed document. Keep in sync with lib/paths.ts. */
+/** Blog posts live under the Neuro Blog page: /neuro-blog/{slug}/. */
+export const BLOG_SLUG = 'neuro-blog'
+
+/**
+ * Computed public path of a routed document. Keep in sync with PARENT_SLUG below and isPathUnique in
+ * schemaTypes/documents.ts.
+ */
 export const PATH = `select(
   _type == "page" && slug.current == "home" => "/",
+  _type == "post" => "/${BLOG_SLUG}/" + slug.current + "/",
   _type == "category" => "/category/" + slug.current + "/",
   defined(parent) => "/" + parent->slug.current + "/" + slug.current + "/",
   "/" + slug.current + "/"
@@ -113,13 +120,16 @@ export const POST_CARD = `{
   "category": categories[0]->{ title, "slug": slug.current }
 }`
 
+/** The first URL segment of a routed document: the blog for posts, else its parent's slug ("" for none). */
+export const PARENT_SLUG = `select(_type == "post" => "${BLOG_SLUG}", coalesce(parent->slug.current, ""))`
+
 /** Resolve a path to a document. Parent slug is "" for top-level URLs. */
 export const DOC_BY_PATH_QUERY = defineQuery(`*[
   _type in ["page", "hub", "service", "post"] &&
   slug.current == $slug &&
   hidePage != true &&
   !(_type == "post" && !defined(body)) &&
-  coalesce(parent->slug.current, "") == $parent
+  ${PARENT_SLUG} == $parent
 ][0]{
   _id, _type, _updatedAt, title, shortTitle, breadcrumbTitle, template, hideBreadcrumbs, summary, medicalSpecialty,
   "path": ${PATH},

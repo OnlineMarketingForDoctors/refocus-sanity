@@ -3,12 +3,14 @@ import { defineArrayMember, defineField, defineType, type SlugValidationContext 
 import { urlFor } from '../lib/image'
 import { sectionsField } from './sections'
 import { ICONS } from './objects'
+import { BLOG_SLUG, PARENT_SLUG } from '../lib/queries'
 
 const ROUTED = ['page', 'hub', 'service', 'post']
 
 /**
- * The public URL is /{parent.slug}/{slug}/ (or /{slug}/ with no parent), so two documents can
- * share a slug under different parents. This checks the computed path is unique across routed types.
+ * The public URL is /{parent.slug}/{slug}/ (or /{slug}/ with no parent; posts are always
+ * /neuro-blog/{slug}/), so two documents can share a slug under different parents. This checks the
+ * computed path is unique across routed types (PARENT_SLUG in sanity/lib/queries.ts).
  */
 async function isPathUnique(slug: string, context: SlugValidationContext) {
   const { document, getClient } = context
@@ -16,9 +18,11 @@ async function isPathUnique(slug: string, context: SlugValidationContext) {
   const client = getClient({ apiVersion: '2025-01-01' })
   const id = document._id.replace(/^drafts\./, '')
   const parentRef = (document as { parent?: { _ref?: string } }).parent?._ref ?? null
+  const parent = document._type === 'post' ? BLOG_SLUG
+    : parentRef ? (await client.fetch<string | null>(`*[_id == $ref][0].slug.current`, { ref: parentRef })) ?? '' : ''
   const count = await client.fetch<number>(
-    `count(*[_type in $types && slug.current == $slug && !(_id in [$id, $draft]) && coalesce(parent._ref, "") == $parent])`,
-    { types: ROUTED, slug, id, draft: `drafts.${id}`, parent: parentRef ?? '' },
+    `count(*[_type in $types && slug.current == $slug && !(_id in [$id, $draft]) && ${PARENT_SLUG} == $parent])`,
+    { types: ROUTED, slug, id, draft: `drafts.${id}`, parent },
   )
   return count === 0
 }
