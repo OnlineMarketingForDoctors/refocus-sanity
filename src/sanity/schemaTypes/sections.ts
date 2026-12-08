@@ -110,7 +110,6 @@ export const pricingSection = section('pricingSection', 'Pricing', [
   defineField({ name: 'offerBanner', type: 'object', fields: [
     defineField({ name: 'tag', type: 'string' }), defineField({ name: 'text', type: 'richText' }), defineField({ name: 'countdownTo', type: 'datetime' }),
   ] }),
-  defineField({ name: 'groups', type: 'array', of: [{ type: 'reference', to: [{ type: 'priceGroup' }] }], description: 'Full price list (prices page).' }),
   defineField({ name: 'items', type: 'array', of: [{ type: 'reference', to: [{ type: 'priceItem' }] }], description: 'Price box (service pages).' }),
   defineField({ name: 'boxTitle', type: 'string' }),
   defineField({ name: 'sideContent', title: 'Text beside the price box', type: 'richText' }),

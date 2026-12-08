@@ -108,6 +108,21 @@ export const navItem = defineType({
 
 const linkAnnotation = defineArrayMember({ type: 'link', name: 'link', title: 'Link' })
 /** Inline span with a CSS class, for styled words inside a line of text. */
+/**
+ * Links an amount in running text to a Price document: on the site the marked text is replaced by that
+ * price (or its full price, or the saving), so the amount only has to be changed in Prices.
+ */
+export const priceAnnotation = defineArrayMember({
+  type: 'object', name: 'priceLink', title: 'Price from Prices',
+  fields: [
+    defineField({ name: 'price', type: 'reference', to: [{ type: 'priceItem' }], validation: (r) => r.required() }),
+    defineField({ name: 'show', type: 'string', initialValue: 'price', options: { list: [
+      { title: 'Price (offer price during an offer)', value: 'price' }, { title: 'Full price', value: 'wasPrice' }, { title: 'Saving (full price minus price)', value: 'saving' },
+    ], layout: 'radio' } }),
+  ],
+  description: 'The marked text is replaced on the site by the amount from the chosen Price, e.g. £750.',
+})
+
 export const spanAnnotation = defineArrayMember({
   type: 'object', name: 'span', title: 'Styled text',
   fields: [defineField({ name: 'className', title: 'Style', type: 'string' })],
@@ -137,7 +152,7 @@ export const richText = defineType({
   title: 'Rich text',
   type: 'array',
   of: [
-    defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation] } }),
+    defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation, priceAnnotation] } }),
     defineArrayMember({ type: 'imageWithAlt' }),
     defineArrayMember({ type: 'textLink' }),
     defineArrayMember({ type: 'buttons' }),

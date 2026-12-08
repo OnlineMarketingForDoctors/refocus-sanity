@@ -1,6 +1,6 @@
 import type { PortableTextComponents } from 'next-sanity'
 import { Fragment } from 'react'
-import { CtaLink, Icon } from '../CmsLink'
+import { CmsLink, CtaLink, Icon } from '../CmsLink'
 import { baseComponents, RichText } from '../RichText'
 import { SanityImage } from '../SanityImage'
 import { Steps } from '../client/Steps'
@@ -221,6 +221,39 @@ function PriceBox({ value }: { value: any }) {
   )
 }
 
+/** A price card option: during an offer (the Price has a full price) it shows the saving, offer price and struck-through full price. */
+function PriceOption({ value }: { value: any }) {
+  const p = value.price
+  if (!p) return null
+  const offer = p.wasPrice != null && p.price != null && p.wasPrice > p.price
+  return (
+    <div className="pc-opt">
+      <div className="pc-label">
+        {value.label || p.name}
+        {offer && <span className="pc-save">Save {money(p.wasPrice - p.price)}</span>}
+      </div>
+      <div className="pc-price">
+        {offer ? (
+          <>
+            <span className="pc-k">Offer price</span>
+            <strong>{money(p.price)}</strong>
+            <span className="pc-full">
+              <span className="pc-k">Full price</span> <s>{money(p.wasPrice)}</s>
+            </span>
+          </>
+        ) : (
+          <strong>{p.priceText || money(p.price)}</strong>
+        )}
+      </div>
+      {value.button?.label && (
+        <CmsLink link={value.button} className="btn btn-primary pc-btn">
+          {value.button.label}
+        </CmsLink>
+      )}
+    </div>
+  )
+}
+
 function Collage({ value }: { value: any }) {
   return (
     <div className="dx-collage">
@@ -294,6 +327,7 @@ const blockTypes = {
   timeline: Timeline,
   team: ({ value }: { value: any }) => <TeamList people={value.people ?? []} />,
   priceBox: PriceBox,
+  priceOption: PriceOption,
 }
 
 const columnComponents: PortableTextComponents = { ...baseComponents, types: { ...baseComponents.types, ...blockTypes } }

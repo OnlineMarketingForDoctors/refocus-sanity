@@ -20,6 +20,16 @@ export const getRouteMap = cache(async () => {
   return new Map(routes.map((r) => [r._id, r]))
 })
 
+const gbp = (n?: number | null) => (n == null ? '' : `£${n.toLocaleString('en-GB')}`)
+
+/** The amount a "Price from Prices" mark shows: the price, the full price, or the saving. */
+function priceAmount(item: any, show = 'price'): string {
+  if (!item) return ''
+  if (show === 'wasPrice') return gbp(item.wasPrice ?? item.price)
+  if (show === 'saving') return item.wasPrice != null && item.price != null ? gbp(item.wasPrice - item.price) : ''
+  return item.priceText || gbp(item.price)
+}
+
 function walk(node: any, visit: (o: any) => void) {
   if (Array.isArray(node)) node.forEach((n) => walk(n, visit))
   else if (node && typeof node === 'object') {
@@ -41,6 +51,8 @@ export async function resolveTree<T>(tree: T): Promise<T> {
     if ((o._type === 'team' && o.people?.some((p: any) => p._ref)) || (o._type === 'priceBox' && o.items?.some((p: any) => p._ref))) {
       for (const p of o.people ?? o.items ?? []) if (p._ref) refs.add(p._ref)
     }
+    if (o._type === 'priceOption' && o.price?._ref) refs.add(o.price._ref)
+    if (o._type === 'block') for (const m of o.markDefs ?? []) if (m._type === 'priceLink' && m.price?._ref) refs.add(m.price._ref)
   })
   if (refs.size) {
     const docs = await sanityFetch<any[]>({ query: `*[_id in $ids]`, params: { ids: [...refs] }, tags: ['person', 'priceItem'] })
@@ -48,6 +60,16 @@ export async function resolveTree<T>(tree: T): Promise<T> {
     walk(tree, (o) => {
       if (o._type === 'team' && o.people) o.people = o.people.map((p: any) => (p._ref ? byId.get(p._ref) ?? p : p))
       if (o._type === 'priceBox' && o.items) o.items = o.items.map((p: any) => (p._ref ? byId.get(p._ref) ?? p : p))
+      if (o._type === 'priceOption' && o.price?._ref) o.price = byId.get(o.price._ref) ?? null
+      // Amounts marked "Price from Prices": the span's text becomes the current amount, keeping its other styles.
+      if (o._type === 'block' && o.markDefs?.some((m: any) => m._type === 'priceLink')) {
+        const amounts = new Map<string, string>()
+        for (const m of o.markDefs) if (m._type === 'priceLink') amounts.set(m._key, priceAmount(byId.get(m.price?._ref), m.show))
+        for (const c of o.children ?? []) {
+          const key = (c.marks ?? []).find((k: string) => amounts.has(k))
+          if (key && amounts.get(key)) c.text = amounts.get(key)
+        }
+      }
     })
   }
   return tree

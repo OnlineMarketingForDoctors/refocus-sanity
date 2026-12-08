@@ -75,7 +75,6 @@ export const SECTIONS = `sections[]{
   products[]{ ..., views[]${IMAGE}, body${RICH}, ctas[]${CTA} },
   groups[]{
     ...,
-    _type == "reference" => @->{ _id, title, anchorId, intro, items[]->${PRICE} },
     _type == "serviceGroup" => { ..., services[]->${CARD_DOC} }
   },
   important{ ..., body${RICH} },

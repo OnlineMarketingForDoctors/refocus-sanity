@@ -355,9 +355,9 @@ export const priceItem = defineType({
   type: 'document',
   fields: [
     defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'price', title: 'Price (£)', type: 'number' }),
+    defineField({ name: 'price', title: 'Price (£)', type: 'number', description: 'The price people pay now (the offer price during an offer).' }),
     defineField({ name: 'priceText', title: 'Price text override', type: 'string', description: 'e.g. "From £495" or "POA"' }),
-    defineField({ name: 'wasPrice', type: 'number' }),
+    defineField({ name: 'wasPrice', title: 'Full price (£), during an offer', type: 'number', description: 'Fill in only while an offer runs: the price is then shown as the offer price, with this full price struck through and the saving. Clear it when the offer ends.' }),
     defineField({ name: 'note', type: 'string' }),
     defineField({ name: 'includes', type: 'array', of: [{ type: 'string' }] }),
     defineField({ name: 'service', type: 'reference', to: [{ type: 'service' }] }),
@@ -366,20 +366,6 @@ export const priceItem = defineType({
     select: { title: 'name', price: 'price', text: 'priceText', service: 'service.title' },
     prepare: ({ title, price, text, service }) => ({ title, subtitle: [service, text || (price != null ? `£${price}` : '')].filter(Boolean).join(' · ') }),
   },
-})
-
-export const priceGroup = defineType({
-  name: 'priceGroup',
-  title: 'Price group',
-  type: 'document',
-  fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'anchorId', type: 'string' }),
-    defineField({ name: 'intro', type: 'text', rows: 2 }),
-    defineField({ name: 'items', type: 'array', of: [{ type: 'reference', to: [{ type: 'priceItem' }] }] }),
-    defineField({ name: 'order', type: 'number' }),
-  ],
-  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
 })
 
 export const category = defineType({
@@ -398,21 +384,6 @@ export const category = defineType({
   preview: { select: { title: 'title', slug: 'slug.current' }, prepare: ({ title, slug }) => ({ title, subtitle: `/category/${slug ?? ''}/` }) },
 })
 
-export const promo = defineType({
-  name: 'promo',
-  title: 'Promo banner',
-  type: 'document',
-  fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'text', type: 'text', rows: 2 }),
-    defineField({ name: 'image', type: 'imageWithAlt' }),
-    defineField({ name: 'cta', type: 'cta' }),
-    defineField({ name: 'showOn', title: 'Show on', type: 'array', of: [{ type: 'reference', to: ROUTED.map((type) => ({ type })) }] }),
-    defineField({ name: 'startsAt', type: 'datetime' }),
-    defineField({ name: 'endsAt', type: 'datetime' }),
-  ],
-})
-
 export const redirectRule = defineType({
   name: 'redirectRule',
   title: 'Redirect',
@@ -427,5 +398,5 @@ export const redirectRule = defineType({
   preview: { select: { title: 'from', to: 'to', permanent: 'permanent', note: 'note' }, prepare: ({ title, to, permanent, note }) => ({ title, subtitle: `→ ${to ?? ''}${permanent === false ? ' (temporary)' : ''}${note ? ` · ${note}` : ''}` }) },
 })
 
-export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, priceGroup, category, promo, redirectRule]
+export const documentTypes = [siteSettings, page, hub, service, post, person, testimonial, priceItem, category, redirectRule]
 export const SINGLETONS = ['siteSettings']

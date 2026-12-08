@@ -58,6 +58,8 @@ export const baseComponents: PortableTextComponents = {
     code: ({ children }) => <code>{children}</code>,
     mark: ({ children }) => <mark>{children}</mark>,
     span: ({ children, value }) => <span className={value?.className || undefined}>{children}</span>,
+    // The text was already replaced with the current amount in resolveTree.
+    priceLink: ({ children }) => <>{children}</>,
   },
   types: {
     imageWithAlt: ({ value }) => (

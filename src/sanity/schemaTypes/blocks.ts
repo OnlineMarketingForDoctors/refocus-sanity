@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
-import { BLOCK_STYLES, DECORATORS, humanizeClass, ICONS, LIST_STYLES, spanAnnotation } from './objects'
+import { BLOCK_STYLES, DECORATORS, humanizeClass, ICONS, LIST_STYLES, priceAnnotation, spanAnnotation } from './objects'
 
 /**
  * Custom blocks used inside section bodies ("flow"). Each one is a component of the site's design
@@ -7,7 +7,7 @@ import { BLOCK_STYLES, DECORATORS, humanizeClass, ICONS, LIST_STYLES, spanAnnota
  */
 
 const linkAnnotation = defineArrayMember({ type: 'link', name: 'link', title: 'Link' })
-const textBlock = defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation] } })
+const textBlock = defineArrayMember({ type: 'block', styles: BLOCK_STYLES, lists: LIST_STYLES, marks: { decorators: DECORATORS, annotations: [linkAnnotation, spanAnnotation, priceAnnotation] } })
 
 export const textLink = defineType({
   name: 'textLink',
@@ -145,11 +145,27 @@ export const priceBox = defineType({
   preview: { select: { title: 'title' }, prepare: ({ title }) => ({ title: `Price box: ${title ?? ''}` }) },
 })
 
+/** One option on a price card: label, price (with offer and saving when the Price has a full price) and a button. */
+export const priceOption = defineType({
+  name: 'priceOption',
+  title: 'Price option',
+  type: 'object',
+  fields: [
+    defineField({ name: 'price', type: 'reference', to: [{ type: 'priceItem' }], validation: (r) => r.required() }),
+    defineField({ name: 'label', type: 'string', description: "Shown above the price. Leave empty to use the Price's name." }),
+    defineField({ name: 'button', type: 'link', description: 'Button under the price (its label is the button text).' }),
+  ],
+  preview: {
+    select: { label: 'label', name: 'price.name', price: 'price.price', was: 'price.wasPrice' },
+    prepare: ({ label, name, price, was }) => ({ title: `Price option: ${label || name || ''}`, subtitle: [price != null && `£${price}`, was && `full price £${was}`].filter(Boolean).join(' · ') }),
+  },
+})
+
 /** Everything a section body can hold except splits and groups (they don't nest). */
 const flowMembers = [
   textBlock,
   defineArrayMember({ type: 'imageWithAlt' }),
-  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox', 'group', 'video', 'formEmbed'].map((type) => defineArrayMember({ type })),
+  ...['collage', 'textLink', 'buttons', 'box', 'cards', 'contrast', 'steps', 'timeline', 'team', 'priceBox', 'priceOption', 'group', 'video', 'formEmbed'].map((type) => defineArrayMember({ type })),
 ]
 
 export const flowColumn = defineType({ name: 'flowColumn', title: 'Column', type: 'array', of: flowMembers })
@@ -244,4 +260,4 @@ export const formEmbed = defineType({
 /** Section body: text plus design-system blocks, including two-column splits. */
 export const flow = defineType({ name: 'flow', title: 'Section body', type: 'array', of: [...flowMembers, defineArrayMember({ type: 'split' })] })
 
-export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, flowColumn, split, group, video, formEmbed, flow]
+export const blockTypes = [textLink, buttons, collage, box, cards, contrast, steps, timeline, team, priceBox, priceOption, flowColumn, split, group, video, formEmbed, flow]
