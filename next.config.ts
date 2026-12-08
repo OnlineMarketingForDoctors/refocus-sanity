@@ -1,33 +1,15 @@
 import type { NextConfig } from 'next'
+import { loadRedirects, redirectsHash } from './src/lib/redirects'
 
 // Keep in sync with INDEXABLE in src/lib/site.ts.
 const INDEXABLE = process.env.ALLOW_INDEXING === 'true' && process.env.VERCEL_ENV === 'production'
 
-type SanityRedirect = { from: string; to: string; permanent?: boolean }
-
 /**
  * Redirects are edited in the Studio (Site settings → Redirects) and applied at build time, so they run in Vercel's
  * routing layer: one hop, before any page. The build fails if they cannot be loaded, rather than
- * deploying without them.
+ * deploying without them. Their fingerprint is baked in as REDIRECTS_BUILD_HASH: /api/revalidate compares it
+ * with Sanity when Site settings is published and starts a new deployment if they changed.
  */
-async function sanityRedirects() {
-  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '3wnr044z'
-  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
-  const token = process.env.SANITY_API_READ_TOKEN
-  if (!token) throw new Error('SANITY_API_READ_TOKEN is not set (needed to load redirects).')
-  const query = encodeURIComponent('*[_id == "siteSettings"][0].redirects[defined(from) && defined(to)]{ from, to, permanent }')
-  const res = await fetch(`https://${projectId}.api.sanity.io/v2025-01-01/data/query/${dataset}?query=${query}&perspective=published`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!res.ok) throw new Error(`Could not load redirects from Sanity (${res.status}).`)
-  const { result } = (await res.json()) as { result: SanityRedirect[] | null }
-  return (result ?? [])
-    .filter((r) => r.from.startsWith('/') && r.from !== r.to)
-    // Exact paths first, then patterns (/:path+/feed/ etc.): Next.js applies the first rule that matches.
-    .sort((a, b) => Number(a.from.includes(':')) - Number(b.from.includes(':')))
-    .map((r) => ({ source: r.from, destination: r.to, permanent: r.permanent !== false }))
-}
-
 const nextConfig: NextConfig = {
   trailingSlash: true,
   // app/global-not-found.tsx: the 404 for addresses no route matches (e.g. /404/), in the site's layout.
@@ -43,7 +25,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
   },
-  redirects: sanityRedirects,
 }
 
-export default nextConfig
+export default async function config(): Promise<NextConfig> {
+  const redirects = await loadRedirects()
+  return { ...nextConfig, env: { REDIRECTS_BUILD_HASH: redirectsHash(redirects) }, redirects: async () => redirects }
+}

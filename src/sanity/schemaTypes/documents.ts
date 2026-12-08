@@ -187,7 +187,7 @@ export const siteSettings = defineType({
     defineField({ name: 'titleTemplate', type: 'string', group: 'seo', initialValue: '%s | Refocus' }),
     defineField({
       name: 'redirects', title: 'Redirects', type: 'array', group: 'redirects', of: [{ type: 'redirectRule' }],
-      description: 'Old addresses sent to new ones. They take effect when the site is next deployed: publish, then redeploy on Vercel. Exact addresses are checked before patterns.',
+      description: 'Old addresses sent to new ones. Publishing a change here redeploys the site automatically; it takes effect in a few minutes. Exact addresses are checked before patterns.',
       validation: (r) => r.custom((rules?: { from?: string }[]) => {
         const seen = new Set<string>()
         for (const f of (rules ?? []).map((x) => x.from).filter(Boolean) as string[]) {
