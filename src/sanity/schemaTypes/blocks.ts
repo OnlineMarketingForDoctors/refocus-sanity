@@ -203,7 +203,7 @@ export const group = defineType({
   fields: [
     defineField({ name: 'label', title: 'Studio label', type: 'string', description: 'Only shown here in the Studio. Not shown on the website.' }),
     defineField({ name: 'icon', title: 'Icon (for an svg element)', type: 'string', options: { list: ICONS } }),
-    defineField({ name: 'text', title: 'Text', type: 'text', rows: 2, description: 'Plain text content (used instead of Content for simple labels).' }),
+    defineField({ name: 'text', title: 'Text', type: 'text', rows: 2, description: 'Plain text content (used instead of Content for simple labels). Press Enter for a line break.' }),
     defineField({ name: 'body', title: 'Content', type: 'flowColumn' }),
     defineField({ name: 'link', title: 'Link (when the whole block is a link)', type: 'link' }),
     defineField({ name: 'tag', title: 'HTML element', type: 'string', initialValue: 'div' }),

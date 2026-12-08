@@ -288,7 +288,9 @@ function Group({ value }: { value: any }) {
   if (VOID_TAGS.has(Tag)) return <Tag {...props} />
   if (value.text != null && !value.body?.length) {
     if (Tag === 'textarea') return <textarea {...props} defaultValue={value.text} />
-    return <Tag {...props}>{value.text}</Tag>
+    // A line break typed in the Studio's Text field shows as a line break on the page.
+    const lines = String(value.text).split('\n')
+    return <Tag {...props}>{lines.map((l, i) => (i ? [<br key={i} />, l] : l))}</Tag>
   }
   if (!value.body?.length) return <Tag {...props} />
   if (Tag === 'select' || Tag === 'textarea' || Tag === 'option') {
