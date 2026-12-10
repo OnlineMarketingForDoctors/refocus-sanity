@@ -23,6 +23,22 @@ const STATIC_CACHE = [
   { source: '/favicon.ico', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
 ]
 
+/**
+ * Security headers on every response. Vercel already sends Strict-Transport-Security (max-age=63072000).
+ * The Content-Security-Policy is deliberately not a script allowlist: Google Tag Manager loads scripts from
+ * many providers (Google Ads, Meta, Clarity, Silktide), so it only blocks framing by other sites, <base> and
+ * plugin injection, and upgrades stray http:// requests. Permissions-Policy turns off browser features the
+ * site never uses, for the page and every iframe in it (LeadConnector forms, Google Maps).
+ */
+const SECURITY_HEADERS = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" },
+]
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   // Next.js's own trailing-slash redirect runs before custom redirects, so an old address typed without its
@@ -42,6 +58,7 @@ const nextConfig: NextConfig = {
   // every host other than refocushub.co.uk and www.refocushub.co.uk (vercel.app URLs and previews).
   async headers() {
     return [
+      { source: '/(.*)', headers: SECURITY_HEADERS },
       ...STATIC_CACHE,
       ...(INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]),
     ]
