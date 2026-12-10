@@ -57,13 +57,30 @@ const TRAILING_SLASH = [
   { source: '/:notfile((?!.*/$)(?!\\.well-known(?:/.*)?)(?!_next/)(?:[^/]+/)*[^/\\.]+)', destination: '/:notfile/', permanent: true },
 ]
 
+/**
+ * The bare domain (refocushub.co.uk) 301s to the www address in one hop, straight to the final URL: through a
+ * Studio redirect, with the trailing slash added, or the same path. These rules run only when the bare domain
+ * is attached to the project without Vercel's domain-level redirect (Vercel → Domains → refocushub.co.uk →
+ * "Connect to an environment: Production", no redirect); with that redirect on, Vercel answers first. Plain
+ * http:// is always sent to https:// on the same host by Vercel itself (308, can't be changed) before this.
+ */
+const APEX = [{ type: 'host' as const, value: 'refocushub.co.uk' }]
+const WWW = 'https://www.refocushub.co.uk'
+const toWww = (rule: { source: string; destination: string }) => ({
+  source: rule.source,
+  destination: rule.destination.startsWith('/') ? WWW + rule.destination : rule.destination,
+  has: APEX,
+  statusCode: 301 as const,
+})
+
 export default async function config(): Promise<NextConfig> {
   const redirects = await loadRedirects()
   // A Studio rule's "from" matches with or without its trailing slash (/booking and /booking/), in one hop.
   const rules = redirects.map((r) => ({ ...r, source: r.source.length > 1 ? r.source.replace(/\/$/, '') : r.source }))
+  const apex = [...rules, ...TRAILING_SLASH, { source: '/:path(.*)', destination: '/:path' }].map(toWww)
   return {
     ...nextConfig,
     env: { REDIRECTS_BUILD_HASH: redirectsHash(redirects) },
-    redirects: async () => [...rules, ...TRAILING_SLASH],
+    redirects: async () => [...apex, ...rules, ...TRAILING_SLASH],
   }
 }
