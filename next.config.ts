@@ -10,6 +10,19 @@ const INDEXABLE = process.env.ALLOW_INDEXING === 'true' && process.env.VERCEL_EN
  * deploying without them. Their fingerprint is baked in as REDIRECTS_BUILD_HASH: /api/revalidate compares it
  * with Sanity when Site settings is published and starts a new deployment if they changed.
  */
+/**
+ * Browser caching for the files in public/ and the favicon, which Vercel otherwise sends with max-age=0
+ * (re-checked on every page). Their addresses have no content hash, so they are cached for a week, not
+ * forever: a changed file reaches every visitor within a week (stale-while-revalidate refreshes it in the
+ * background). Next.js's own /_next/static/ files are hashed and already cached for a year (immutable).
+ */
+const WEEK = 'public, max-age=604800, stale-while-revalidate=86400'
+const STATIC_CACHE = [
+  { source: '/cookie/:file*', headers: [{ key: 'Cache-Control', value: WEEK }] },
+  { source: '/img/:file*', headers: [{ key: 'Cache-Control', value: WEEK }] },
+  { source: '/favicon.ico', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+]
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   // Next.js's own trailing-slash redirect runs before custom redirects, so an old address typed without its
@@ -28,7 +41,10 @@ const nextConfig: NextConfig = {
   // Until launch every response is noindexed. After launch (INDEXABLE), vercel.json still noindexes
   // every host other than refocushub.co.uk and www.refocushub.co.uk (vercel.app URLs and previews).
   async headers() {
-    return INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+    return [
+      ...STATIC_CACHE,
+      ...(INDEXABLE ? [] : [{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]),
+    ]
   },
 }
 

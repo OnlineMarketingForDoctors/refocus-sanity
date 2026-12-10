@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "migrate": "python3 -I migration/migrate.py"
+    "migrate": "python3 -I migration/migrate.py",
+    "minify-vendor": "node scripts/minify-vendor.mjs"
   },
   "engines": {
     "node": "22.x"
