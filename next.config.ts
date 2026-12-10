@@ -12,6 +12,11 @@ const INDEXABLE = process.env.ALLOW_INDEXING === 'true' && process.env.VERCEL_EN
  */
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // Next.js's own trailing-slash redirect runs before custom redirects, so an old address typed without its
+  // slash took two hops (add the slash, then the Studio redirect). It is switched off here and the same two
+  // rules are appended after the Studio redirects in config() below (TRAILING_SLASH), so every address
+  // reaches its final URL in one 308.
+  skipTrailingSlashRedirect: true,
   // app/global-not-found.tsx: the 404 for addresses no route matches (e.g. /404/), in the site's layout.
   experimental: { globalNotFound: true },
   images: {
@@ -27,7 +32,22 @@ const nextConfig: NextConfig = {
   },
 }
 
+// The rules Next.js uses with trailingSlash: page addresses get a trailing slash, files (a dot in the
+// last segment: sitemap.xml, robots.txt, favicon.ico) lose one. /.well-known/ and /_next/ are left alone.
+// Next.js makes every custom source's trailing slash optional, so (?!.*/$) keeps the first rule off
+// addresses that already end in a slash (it would loop otherwise).
+const TRAILING_SLASH = [
+  { source: '/:file((?!\\.well-known(?:/.*)?)(?!_next/)(?:[^/]+/)*[^/]+\\.\\w+)/', destination: '/:file', permanent: true },
+  { source: '/:notfile((?!.*/$)(?!\\.well-known(?:/.*)?)(?!_next/)(?:[^/]+/)*[^/\\.]+)', destination: '/:notfile/', permanent: true },
+]
+
 export default async function config(): Promise<NextConfig> {
   const redirects = await loadRedirects()
-  return { ...nextConfig, env: { REDIRECTS_BUILD_HASH: redirectsHash(redirects) }, redirects: async () => redirects }
+  // A Studio rule's "from" matches with or without its trailing slash (/booking and /booking/), in one hop.
+  const rules = redirects.map((r) => ({ ...r, source: r.source.length > 1 ? r.source.replace(/\/$/, '') : r.source }))
+  return {
+    ...nextConfig,
+    env: { REDIRECTS_BUILD_HASH: redirectsHash(redirects) },
+    redirects: async () => [...rules, ...TRAILING_SLASH],
+  }
 }
