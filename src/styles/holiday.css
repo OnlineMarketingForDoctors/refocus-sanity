@@ -1,0 +1,39 @@
+/*
+ * Festive holiday closure banner (December 2026), under the home page hero. Its content is a Content
+ * section in the Studio (Home → "Holiday closure banner", layout style rfx-xmas); delete or hide that
+ * section to take it down. Styles as designed, in the components layer so they win over the legacy CSS.
+ */
+.rfx-xmas{--navy:#0c1d42;--navy2:#1a3170;--mint:#6ff0cf;--pink:#f5a9cf;--ink:#fff;--soft:#d3dbef;
+  position:relative;overflow:hidden;color:var(--ink);font-family:var(--font-outfit),"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.55;
+  background:linear-gradient(115deg,var(--navy2) 0%,var(--navy) 65%);padding:clamp(34px,4vw,52px) max(5vw,18px)}
+.rfx-xmas *{box-sizing:border-box;min-width:0}
+.rfx-xmas::before,.rfx-xmas::after{content:"";position:absolute;left:0;right:0;height:10px;
+  background:repeating-linear-gradient(90deg,var(--mint) 0 26px,#fff 26px 40px,var(--pink) 40px 66px,#fff 66px 80px)}
+.rfx-xmas::before{top:0}.rfx-xmas::after{bottom:0}
+.rfx-xmas .rfx-flakes{position:absolute;inset:0;pointer-events:none}
+.rfx-xmas .rfx-flakes svg{position:absolute;opacity:.22;color:#fff}
+.rfx-xmas .rfx-in{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(22px,4vw,56px);align-items:center}
+.rfx-xmas .rfx-gift{width:clamp(96px,11vw,140px)}
+.rfx-xmas .rfx-pill{display:inline-block;background:var(--pink);color:var(--navy);font-weight:600;font-size:15px;padding:5px 16px;border-radius:999px;margin:0 0 12px}
+.rfx-xmas h2{font-family:var(--font-playfair),Georgia,serif;font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;margin:0 0 .35em;color:var(--ink);text-wrap:balance;letter-spacing:normal}
+.rfx-xmas h2 em{font-weight:500;color:var(--mint)}
+.rfx-xmas p{margin:0;max-width:62ch;color:var(--soft)}
+.rfx-xmas p strong{color:var(--ink);font-weight:600}
+.rfx-xmas .rfx-hl{color:var(--mint);font-weight:600}
+.rfx-xmas .rfx-btns{display:grid;gap:12px;min-width:230px}
+.rfx-xmas .rfx-btns a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:12px 26px;border-radius:999px;font-weight:600;text-decoration:none;text-align:center;transition:transform .2s}
+.rfx-xmas .rfx-b1{background:var(--mint);color:var(--navy);box-shadow:0 4px 0 #3fbf9f}
+.rfx-xmas .rfx-b2{border:2px solid #fff;color:#fff}
+.rfx-xmas .rfx-btns a:hover{transform:translateY(-2px)}
+.rfx-xmas .rfx-btns a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media (max-width:900px){
+  .rfx-xmas .rfx-in{grid-template-columns:auto minmax(0,1fr)}
+  .rfx-xmas .rfx-btns{grid-column:1/-1;grid-template-columns:1fr 1fr;min-width:0}
+}
+@media (max-width:560px){
+  .rfx-xmas .rfx-in{grid-template-columns:minmax(0,1fr)}
+  .rfx-xmas .rfx-gift{width:84px}
+  .rfx-xmas .rfx-btns{grid-template-columns:1fr}
+  .rfx-xmas .rfx-flakes svg:nth-child(odd){display:none}
+}
+@media (prefers-reduced-motion:reduce){.rfx-xmas .rfx-btns a{transition:none}}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Figtree, Newsreader } from 'next/font/google'
+import { Figtree, Newsreader, Outfit, Playfair_Display } from 'next/font/google'
 import { HeaderClient, type HeaderNavItem } from '@/components/client/HeaderClient'
 import { ToTop } from '@/components/client/ToTop'
 import { Footer } from '@/components/Footer'
@@ -14,6 +14,11 @@ import '@/styles/globals.css'
 const figtree = Figtree({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-figtree', display: 'swap' })
 // Variable font with the optical-size axis, as the static site loaded it (glyph widths depend on opsz).
 const newsreader = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--font-newsreader', display: 'swap' })
+
+// The holiday banner's fonts (.rfx-xmas, src/styles/holiday.css). Not preloaded: the browser downloads them
+// only on a page that shows the banner.
+const playfair = Playfair_Display({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-playfair', display: 'swap', preload: false })
+const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-outfit', display: 'swap', preload: false })
 
 export const revalidate = 60
 
@@ -56,7 +61,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     groups: (n.groups ?? []).map((g) => ({ key: g._key, heading: g.heading, links: (g.links ?? []).filter((l) => l.href).map((l) => ({ key: l._key, label: l.label, href: l.href })) })),
   }))
   return (
-    <html lang="en-GB" className={`js ${figtree.variable} ${newsreader.variable}`}>
+    <html lang="en-GB" className={`js ${figtree.variable} ${newsreader.variable} ${playfair.variable} ${outfit.variable}`}>
       <head>
         <HeadCode code={s.headCode} />
       </head>

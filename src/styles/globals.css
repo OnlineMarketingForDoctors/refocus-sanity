@@ -11,6 +11,7 @@
 @import './legacy/pages.css' layer(legacy);
 @import './legacy/about.css' layer(legacy);
 @import './blog.css' layer(legacy);
+@import './holiday.css' layer(components);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @source '../';
