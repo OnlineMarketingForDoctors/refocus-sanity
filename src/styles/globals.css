@@ -75,3 +75,8 @@
     .dx .ah-table td { padding: 14px 18px 18px; }
   }
 }
+
+/* Text after a fact table (e.g. the note under the "Usual approach" table) keeps clear of the table. */
+@layer legacy {
+  .dx .ah-table-wrap + * { margin-top: 28px; }
+}
