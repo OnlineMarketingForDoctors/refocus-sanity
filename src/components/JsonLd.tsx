@@ -114,10 +114,19 @@ export function serviceLd(doc: RoutedDoc): Thing[] {
   const url = abs(doc.path)
   const page = webPageLd(
     { path: doc.path, name: doc.seo?.title || doc.title, description: doc.seo?.description || doc.summary, dateModified: doc._updatedAt },
-    { type: 'MedicalWebPage', breadcrumb: true, extra: { about: { '@id': `${url}#service` }, mainEntity: { '@id': `${url}#service` }, lastReviewed: doc._updatedAt?.slice(0, 10) } },
+    {
+      type: 'MedicalWebPage',
+      breadcrumb: true,
+      extra: {
+        about: doc.condition?.name ? [{ '@id': `${url}#service` }, { '@id': `${url}#condition` }] : { '@id': `${url}#service` },
+        mainEntity: { '@id': `${url}#service` },
+        lastReviewed: doc.lastReviewed || doc._updatedAt?.slice(0, 10),
+        reviewedBy: doc.reviewer ? personLd(doc.reviewer) : undefined,
+      },
+    },
   )
   const service: Thing = {
-    '@type': 'MedicalProcedure',
+    '@type': doc.procedureType || 'MedicalProcedure',
     '@id': `${url}#service`,
     name: doc.shortTitle || doc.title,
     description: doc.summary || doc.seo?.description,
@@ -127,7 +136,33 @@ export function serviceLd(doc: RoutedDoc): Thing[] {
   }
   const price = doc.fromPrice?.price
   if (price) service.offers = { '@type': 'Offer', price, priceCurrency: 'GBP', url }
-  return [page, service]
+  const c = doc.condition
+  if (!c?.name) return [page, service]
+  const condition: Thing = {
+    '@type': 'MedicalCondition',
+    '@id': `${url}#condition`,
+    name: c.name,
+    alternateName: c.alternateName,
+    code: c.icd10 ? { '@type': 'MedicalCode', codeValue: c.icd10, codingSystem: 'ICD-10' } : undefined,
+    sameAs: c.sameAs,
+  }
+  return [page, service, condition]
+}
+
+type PersonDoc = { name: string; role?: string; credentials?: string; sameAs?: string[] }
+
+/** A clinician: Physician when GMC registered (doctors), else Person. */
+export function personLd(p: PersonDoc): Thing {
+  const doctor = /\bGMC\b/.test(p.credentials ?? '')
+  return {
+    '@type': doctor ? ['Person', 'Physician'] : 'Person',
+    name: p.name,
+    jobTitle: p.role,
+    hasCredential: p.credentials,
+    medicalSpecialty: doctor && /psychiatr/i.test(p.role ?? '') ? 'Psychiatric' : undefined,
+    worksFor: { '@id': ORG_ID },
+    sameAs: p.sameAs,
+  }
 }
 
 export function postLd(doc: RoutedDoc): Thing[] {
@@ -160,12 +195,5 @@ export function peopleLd(sections: Section[] | undefined): Thing[] {
   return (sections ?? [])
     .filter((s) => s._type === 'teamSection')
     .flatMap((s) => s.people ?? [])
-    .map((p: { name: string; role?: string; credentials?: string; sameAs?: string[] }) => ({
-      '@type': 'Person',
-      name: p.name,
-      jobTitle: p.role,
-      hasCredential: p.credentials,
-      worksFor: { '@id': ORG_ID },
-      sameAs: p.sameAs,
-    }))
+    .map((p: PersonDoc) => personLd(p))
 }

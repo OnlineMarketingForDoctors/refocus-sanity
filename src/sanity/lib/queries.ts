@@ -142,6 +142,7 @@ export const DOC_BY_PATH_QUERY = defineQuery(`*[
   fromPrice->${PRICE},
   cardImage${IMAGE},
   _type == "page" => { intro, lastUpdated, body },
+  _type == "service" => { lastReviewed, procedureType, condition, reviewer->${PERSON} },
   _type == "post" => {
     excerpt, subtitle, publishedAt, updatedAt, authorLabel, readingTime, externalUrl, heroImagePosition,
     coverImage${IMAGE},

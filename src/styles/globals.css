@@ -55,3 +55,23 @@
 @media (min-width: 1400px) {
   .main-nav .has-sub.is-closed > .sub { opacity: 0; visibility: hidden; transform: translate(-50%, 8px); }
 }
+
+/* Text-only service sections (layout style "dx-prose"): body copy keeps a readable line length
+   instead of running the full container width. Type and colours stay those of the dx sections. */
+@layer legacy {
+  .dx-prose .wrap > :not(.section-head) { max-width: 760px; }
+  .dx-prose .wrap > p + p, .dx-prose .wrap > ul + p { margin-top: 1em; }
+}
+
+/* Fact tables on service pages (the at-home page's ah-table design inside a dx section): on phones each
+   row stacks, label above its text, instead of scrolling sideways. The at-home page itself is not a dx
+   section and keeps its scrolling comparison table. */
+@layer legacy {
+  @media (max-width: 640px) {
+    .dx .ah-table { min-width: 0; }
+    .dx .ah-table thead { display: none; }
+    .dx .ah-table tr, .dx .ah-table tbody th, .dx .ah-table td { display: block; width: auto; }
+    .dx .ah-table tbody th { border-bottom: 0; padding: 16px 18px 10px; }
+    .dx .ah-table td { padding: 14px 18px 18px; }
+  }
+}
