@@ -80,3 +80,17 @@
 @layer legacy {
   .dx .ah-table-wrap + * { margin-top: 28px; }
 }
+
+/* Three-column fact tables (e.g. younger children vs teenagers): when rows stack on phones, each cell
+   shows its column name (the cell's data-label) above its text, since the header row is hidden. */
+@layer legacy {
+  @media (max-width: 640px) {
+    .dx .ah-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 0.8rem; font-weight: 800; color: var(--navy); }
+  }
+}
+
+/* Two side-by-side lists (layout style "dx-checklist" on a Two columns block): top-aligned, with space
+   before the text that follows. */
+@layer legacy {
+  .dx-split.dx-checklist { align-items: start; gap: clamp(28px, 4vw, 48px); margin-bottom: 28px; }
+}
