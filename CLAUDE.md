@@ -60,7 +60,11 @@ Pages are built from `sections`. The generic "Content" section (`richTextSection
 
 ## Holiday banner
 
-The festive closure banner (December 2026, closed 25 December to 4 January) sits on the home page directly under the hero, full width: a Content section labelled "Holiday closure banner (25 Dec to 4 Jan)" with layout style `rfx-xmas`, built from groups (text, buttons linking to the Contact page, inline SVG gift and snowflakes). Its styles are `src/styles/holiday.css` (components layer, `rfx-` prefix) and its fonts Playfair Display and Outfit come from `next/font` in the site layout with `preload: false`, so other pages don't download them. Take it down by deleting the section in the Studio; the CSS and fonts can stay or be removed later.
+The festive closure banner (December 2026, closed 25 December to 4 January) sits on the home page directly under the hero, full width: a Content section labelled "Holiday closure banner (25 Dec to 4 Jan)" with layout style `rfx-xmas`, built from groups (text, buttons linking to the Contact page, inline SVG gift and snowflakes). Its styles are `src/styles/holiday.css` (components layer, `rfx-` prefix) and its fonts Playfair Display and Outfit come from `next/font` in the site layout with `preload: false`, so other pages don't download them. Its Schedule → Show until is 5 January 2027 00:00 UK time, so it disappears by itself; to show it again next year, change the date. The CSS and fonts can stay or be removed later.
+
+## Scheduled sections
+
+Every page section has a Schedule tab with "Show from" and "Show until" (`showFrom`/`showUntil`, datetimes in `sectionBaseFields`). `scheduled()` in `src/sanity/lib/data.ts` drops sections outside their window when a page renders (`getDocByPath` for page sections, `getSettings` for the sections under every article), so the renderer, FAQ and people JSON-LD and the share image all see the same list. Pages re-render at most every 60 seconds (ISR), so a section appears or disappears within about a minute of its time without a publish; the first visitor after that may still get the previous version while the new one is built. `resolveTree` is async: await it before filtering.
 
 ## Prices
 

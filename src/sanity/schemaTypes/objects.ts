@@ -266,7 +266,16 @@ export const sectionBaseFields = [
   defineField({ hidden: oneOff, name: 'align', type: 'string', initialValue: 'left', options: { list: ['left', 'center'], layout: 'radio', direction: 'horizontal' }, group: 'design' }),
   defineField({ name: 'decorationTop', title: 'Decoration offset from top', type: 'string', initialValue: '60px', group: 'design', hidden: ({ parent }) => !parent?.decoration || parent.decoration === 'none' }),
   defineField({ hidden: oneOff, name: 'layoutClass', title: 'Layout style', type: 'string', group: 'design', description: 'CSS hook that picks the section layout (e.g. "dx-signs"). Change only if you know the effect.' }),
+  defineField({ name: 'showFrom', title: 'Show from', type: 'datetime', group: 'schedule', description: 'Optional. The section stays off the page until this date and time (UK time). The page updates itself within about a minute.' }),
+  defineField({
+    name: 'showUntil', title: 'Show until', type: 'datetime', group: 'schedule',
+    description: 'Optional. The section disappears from the page at this date and time (UK time), e.g. a holiday banner. It stays in the Studio, so it can be reused.',
+    validation: (r) => r.custom((until, ctx) => {
+      const from = (ctx.parent as { showFrom?: string } | undefined)?.showFrom
+      return !until || !from || until > from ? true : '"Show until" must be after "Show from".'
+    }),
+  }),
 ]
-export const sectionGroups = [{ name: 'content', title: 'Content', default: true }, { name: 'design', title: 'Design' }]
+export const sectionGroups = [{ name: 'content', title: 'Content', default: true }, { name: 'design', title: 'Design' }, { name: 'schedule', title: 'Schedule' }]
 
 export const objectTypes = [htmlAttr, link, cta, imageWithAlt, seo, navItem, richText, postBody]
