@@ -94,3 +94,11 @@
 @layer legacy {
   .dx-split.dx-checklist { align-items: start; gap: clamp(28px, 4vw, 48px); margin-bottom: 28px; }
 }
+
+/* Adult services grid on the Diagnosis page: three cards fill the row (General Psychiatric was removed,
+   December 2026) instead of leaving an empty fourth column. Tablet and phone keep their 2 / 1 columns. */
+@layer legacy {
+  @media (min-width: 1101px) {
+    .dx-adults .dx-svc-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  }
+}
