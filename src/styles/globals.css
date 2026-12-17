@@ -102,3 +102,13 @@
     .dx-adults .dx-svc-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
   }
 }
+
+/* Compact service cards (Diagnosis page grids): the photo row keeps its height and the text starts right
+   under it, so headings line up across a row of cards whatever the description length. On tablets
+   (two columns) a lone last card is centred under the pair instead of sitting on the left. */
+@layer legacy {
+  .dx-svc-compact .dx-svc { grid-template-rows: auto 1fr; }
+  @media (min-width: 641px) and (max-width: 1100px) {
+    .dx-svc-compact > .dx-svc:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
+  }
+}
