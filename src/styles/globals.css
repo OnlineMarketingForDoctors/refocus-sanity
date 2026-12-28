@@ -125,3 +125,8 @@
   .section.who .who-grid + * { margin-top: 96px; }
   @media (max-width: 760px) { .section.who .who-grid + * { margin-top: 40px; } }
 }
+
+/* Booking block with text beside the price box (Adult ADHD "Why Refocus"): both columns centred vertically. */
+@layer legacy {
+  .dx-split.dx-how-center { align-items: center; }
+}
