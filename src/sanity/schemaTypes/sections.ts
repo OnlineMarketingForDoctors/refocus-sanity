@@ -32,6 +32,8 @@ export const heroSection = section('heroSection', 'Hero', [
   defineField({ name: 'sub', title: 'Sub-heading', type: 'text', rows: 3 }),
   defineField({ name: 'image', type: 'imageWithAlt' }),
   defineField({ name: 'imagePosition', type: 'string', description: 'CSS object-position, e.g. "78% center"', initialValue: '78% center' }),
+  defineField({ name: 'imageMobile', title: 'Mobile image (optional)', type: 'imageWithAlt', description: 'Shown on phones (up to 760px wide) instead of the image above. Use a portrait photo: phones show the hero full screen height, so a wide image is cropped to a narrow slice.' }),
+  defineField({ name: 'imagePositionMobile', title: 'Mobile image position', type: 'string', description: 'CSS object-position for the mobile image, e.g. "center 20%".', initialValue: 'center 20%', hidden: ({ parent }) => !parent?.imageMobile?.asset }),
   defineField({ name: 'video', type: 'file', options: { accept: 'video/mp4' } }),
   defineField({ name: 'videoMobile', type: 'file', options: { accept: 'video/mp4' } }),
   ctas,

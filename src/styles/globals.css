@@ -112,3 +112,9 @@
     .dx-svc-compact > .dx-svc:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
   }
 }
+
+/* Heroes with a mobile image (<picture>): each image keeps its own object-position. */
+@layer legacy {
+  .pg-hero-img.has-mobile { object-position: var(--pos); }
+  @media (max-width: 760px) { .pg-hero-img.has-mobile { object-position: var(--pos-m); } }
+}

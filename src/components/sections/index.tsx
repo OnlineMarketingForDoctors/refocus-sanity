@@ -18,13 +18,51 @@ import type { Section } from '@/sanity/types'
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, '').replace(/^0/, '+44')}`
 
+/**
+ * The hero image covers a box at least one screen tall (100svh, scaled 1.04), so on a screen narrower than the
+ * image's proportions it is shown at screen height and wider than the screen. Its `sizes` says so; "100vw"
+ * made phones download a ~480px image and stretch it to fill the screen.
+ */
+const coverSizes = (w: number, h: number) => `(max-aspect-ratio: ${w}/${h}) ${Math.ceil((104 * w) / h)}vh, 104vw`
+
+/** srcset for a hero image, in the widths the loader uses, up to the original's width. */
+const HERO_WIDTHS = [480, 640, 750, 828, 960, 1080, 1200, 1440, 1600, 1920, 2048, 2400]
+const heroSrcSet = (image: any) => {
+  const { width } = imageDimensions(image)
+  const widths = [...HERO_WIDTHS.filter((x) => x < width), Math.min(width, 2400)]
+  return widths.map((x) => `${urlFor(image).width(x).quality(75).format('webp').url()} ${x}w`).join(', ')
+}
+
 function Hero({ s, first, crumbs }: { s: Section; first: boolean; crumbs?: Crumb[] }) {
   const img = s.image
   const dims = imageDimensions(img)
+  const mobile = s.imageMobile?.asset ? s.imageMobile : null
+  const mDims = mobile ? imageDimensions(mobile) : null
+  const heroImg = img?.asset && (
+    <SanityImage
+      image={img}
+      width={2400}
+      height={Math.round((dims.height / dims.width) * 2400)}
+      className={mobile ? 'pg-hero-img has-mobile' : 'pg-hero-img'}
+      priority={first}
+      sizes={coverSizes(dims.width, dims.height)}
+      style={
+        mobile
+          ? ({ '--pos': s.imagePosition || '70% center', '--pos-m': s.imagePositionMobile || 'center 20%' } as React.CSSProperties)
+          : { objectPosition: s.imagePosition || '70% center' }
+      }
+    />
+  )
   return (
     <section className="pg-hero on-dark" aria-labelledby="pg-title">
-      {img?.asset && (
-        <SanityImage image={img} width={2400} height={Math.round((dims.height / dims.width) * 2400)} className="pg-hero-img" priority={first} sizes="100vw" style={{ objectPosition: s.imagePosition || '70% center' }} />
+      {heroImg && mobile && mDims ? (
+        // Phones get the portrait image; the <img> (desktop image) keeps the alt text, priority and styling.
+        <picture>
+          <source media="(max-width: 760px)" type="image/webp" srcSet={heroSrcSet(mobile)} sizes={coverSizes(mDims.width, mDims.height)} />
+          {heroImg}
+        </picture>
+      ) : (
+        heroImg
       )}
       <div className="pg-hero-inner">
         <div className="pg-hero-copy">

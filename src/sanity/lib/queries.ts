@@ -63,6 +63,7 @@ export const SECTIONS = `sections[]{
   ...,
   ctas[]${CTA},
   image${IMAGE},
+  imageMobile${IMAGE},
   media[]${IMAGE},
   images[]${IMAGE},
   poster${IMAGE},
