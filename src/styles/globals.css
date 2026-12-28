@@ -130,3 +130,11 @@
 @layer legacy {
   .dx-split.dx-how-center { align-items: center; }
 }
+
+/* Photo beside text: the large rounded corner sits on the outer side, whichever side the photo is on. */
+@layer legacy {
+  .dx-split.is-reverse .dx-single { border-radius: var(--r-xl) var(--r-xl) 120px var(--r-xl); }
+  @media (max-width: 960px) { .dx-split.is-reverse .dx-single { border-radius: var(--r-xl) var(--r-xl) var(--r-xl) 120px; } }
+  /* Team section with layout style dx-team-wide: the two-column card grid spans the full width. */
+  .dx-team-wide .dx-team-2 { max-width: none; }
+}
