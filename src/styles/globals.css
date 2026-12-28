@@ -138,3 +138,12 @@
   /* Team section with layout style dx-team-wide: the two-column card grid spans the full width. */
   .dx-team-wide .dx-team-2 { max-width: none; }
 }
+
+/* "different" section with a landscape clip in place of the wide photo (Child autism approach): 16:9 frame,
+   play button top-left because the overlapping cards cover the bottom. */
+@layer legacy {
+  .diff-photo.diff-video { aspect-ratio: 16 / 9; background: var(--navy); }
+  .diff-video .qeeg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .diff-video .qeeg-controls { top: 16px; bottom: auto; }
+  @media (max-width: 640px) { .diff-photo.diff-video { aspect-ratio: 16 / 9; } .diff-video ~ .diff-cards { margin-top: 18px; } }
+}

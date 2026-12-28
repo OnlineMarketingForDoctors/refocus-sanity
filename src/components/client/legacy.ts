@@ -34,25 +34,31 @@ export function initLegacy() {
   } catch (err) { console.error('[legacy]', err); }
 
   try {
-  /* ---------- qEEG video: plays muted while in view ---------- */
-  var qVideo = document.querySelector('.qeeg-video');
-  if (qVideo) {
-    var qPlay = document.querySelector('[data-vid-play]');
-    var qSound = document.querySelector('[data-vid-sound]');
+  /* ---------- qEEG-style videos: play muted while in view (every .qeeg-video, buttons in its own frame) ---------- */
+  document.querySelectorAll<HTMLVideoElement>('.qeeg-video').forEach(function (qVideo) {
+    var frame = qVideo.parentElement as HTMLElement;
+    var qPlay = frame.querySelector('[data-vid-play]') as HTMLElement | null;
+    var qSound = frame.querySelector('[data-vid-sound]') as HTMLElement | null;
     var userPaused = false;
-    qVideo.addEventListener('play', function () { qPlay.classList.add('is-playing'); qPlay.setAttribute('aria-label', 'Pause video'); });
-    qVideo.addEventListener('pause', function () { qPlay.classList.remove('is-playing'); qPlay.setAttribute('aria-label', 'Play video'); });
-    qPlay.addEventListener('click', function () {
-      userPaused = !qVideo.paused;
-      if (qVideo.paused) qVideo.play(); else qVideo.pause();
-    });
-    qSound.addEventListener('click', function () {
-      qVideo.muted = !qVideo.muted;
-      qSound.classList.toggle('is-on', !qVideo.muted);
-      qSound.setAttribute('aria-pressed', String(!qVideo.muted));
-      qSound.setAttribute('aria-label', qVideo.muted ? 'Turn sound on' : 'Turn sound off');
-      if (!qVideo.muted && qVideo.paused) { userPaused = false; qVideo.play(); }
-    });
+    if (qPlay) {
+      var btn = qPlay;
+      qVideo.addEventListener('play', function () { btn.classList.add('is-playing'); btn.setAttribute('aria-label', 'Pause video'); });
+      qVideo.addEventListener('pause', function () { btn.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play video'); });
+      btn.addEventListener('click', function () {
+        userPaused = !qVideo.paused;
+        if (qVideo.paused) qVideo.play(); else qVideo.pause();
+      });
+    }
+    if (qSound) {
+      var snd = qSound;
+      snd.addEventListener('click', function () {
+        qVideo.muted = !qVideo.muted;
+        snd.classList.toggle('is-on', !qVideo.muted);
+        snd.setAttribute('aria-pressed', String(!qVideo.muted));
+        snd.setAttribute('aria-label', qVideo.muted ? 'Turn sound on' : 'Turn sound off');
+        if (!qVideo.muted && qVideo.paused) { userPaused = false; qVideo.play(); }
+      });
+    }
     if (!reduceMotion && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
@@ -65,7 +71,7 @@ export function initLegacy() {
         });
       }, { threshold: 0.4 }).observe(qVideo);
     }
-  }
+  });
   } catch (err) { console.error('[legacy]', err); }
 
   try {
