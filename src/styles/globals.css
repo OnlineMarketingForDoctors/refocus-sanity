@@ -147,3 +147,10 @@
   .diff-video .qeeg-controls { top: 16px; bottom: auto; }
   @media (max-width: 640px) { .diff-photo.diff-video { aspect-ratio: 16 / 9; } .diff-video ~ .diff-cards { margin-top: 18px; } }
 }
+
+/* Revealed photos: the legacy reveal ends on clip-path inset(0), which also clips the photo's box-shadow to its
+   rectangle and leaves grey wedges at the rounded corners. End the clip well outside the box instead
+   (still an inset(), so the reveal animates as before). */
+@layer legacy {
+  .js .reveal-img.is-in { clip-path: inset(-120px round 0); }
+}
