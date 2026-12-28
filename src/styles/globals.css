@@ -118,3 +118,10 @@
   .pg-hero-img.has-mobile { object-position: var(--pos); }
   @media (max-width: 760px) { .pg-hero-img.has-mobile { object-position: var(--pos-m); } }
 }
+
+/* Homepage "who" photo cards reused on service pages (e.g. Adult ADHD "Is it right for me?"): text that
+   follows the grid clears the staggered middle column. */
+@layer legacy {
+  .section.who .who-grid + * { margin-top: 96px; }
+  @media (max-width: 760px) { .section.who .who-grid + * { margin-top: 40px; } }
+}
