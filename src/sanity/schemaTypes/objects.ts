@@ -89,7 +89,10 @@ export const navItem = defineType({
   title: 'Menu item',
   type: 'object',
   fields: [
-    defineField({ name: 'link', type: 'link', validation: (r) => r.required() }),
+    defineField({
+      name: 'link', type: 'link', validation: (r) => r.required(),
+      description: 'For an item with a dropdown, leave the page empty to make the label open the dropdown only.',
+    }),
     defineField({
       name: 'groups', title: 'Dropdown groups', type: 'array',
       of: [defineArrayMember({

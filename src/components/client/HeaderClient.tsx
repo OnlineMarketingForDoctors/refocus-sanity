@@ -62,6 +62,12 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
     }
   }
 
+  const toggle = (key: string, open: boolean) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setClosedSub(null)
+    setOpenSub(open ? null : key)
+  }
+
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`} id="top">
       <div className="header-inner">
@@ -97,17 +103,21 @@ export function HeaderClient({ logo, logoLight, siteName, nav, phone, phoneLabel
                     if (window.matchMedia('(min-width: 1400px)').matches) setOpenSub(null)
                   }}
                 >
-                  <NextLink href={item.link.href ?? '#'} aria-current={current(item.link.href)}>{label}</NextLink>
+                  {item.link.href ? (
+                    <NextLink href={item.link.href} aria-current={current(item.link.href)}>{label}</NextLink>
+                  ) : (
+                    // No page of its own: the label opens the dropdown, like the arrow beside it.
+                    <button className="nav-label" type="button" aria-expanded={open} onClick={toggle(item.key, open)}>
+                      {label}
+                    </button>
+                  )}
                   <button
                     className="sub-toggle"
                     type="button"
                     aria-expanded={open}
                     aria-label={`Show ${label} pages`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setClosedSub(null)
-                      setOpenSub(open ? null : item.key)
-                    }}
+                    {...(item.link.href ? {} : { tabIndex: -1, 'aria-hidden': true })}
+                    onClick={toggle(item.key, open)}
                   />
                   <div className="sub">
                     <div className="sub-inner">

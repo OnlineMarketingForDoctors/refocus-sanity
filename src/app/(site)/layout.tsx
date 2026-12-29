@@ -53,8 +53,9 @@ const logoProps = (img?: SanityImage) => {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings()
-  // Links to hidden pages resolve to no href; drop them rather than render dead menu entries.
-  const nav: HeaderNavItem[] = (s.mainNav ?? []).filter((n) => n.link?.href).map((n) => ({
+  // Links to hidden pages resolve to no href; drop them rather than render dead menu entries. An item with a
+  // dropdown but no page of its own (ADHD, ASD) stays, and its label opens the dropdown.
+  const nav: HeaderNavItem[] = (s.mainNav ?? []).filter((n) => n.link?.href || n.groups?.some((g) => g.links?.some((l) => l.href))).map((n) => ({
     key: n._key,
     link: { label: n.link?.label, href: n.link?.href },
     overview: n.overviewLink?.href ? { label: n.overviewLink.label, href: n.overviewLink.href } : undefined,

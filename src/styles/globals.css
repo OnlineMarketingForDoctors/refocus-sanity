@@ -154,3 +154,18 @@
 @layer legacy {
   .js .reveal-img.is-in { clip-path: inset(-120px round 0); }
 }
+
+/* Main menu item with a dropdown but no page of its own (ADHD, ASD): its label is a button that opens the
+   dropdown, styled like the other menu links. */
+@layer legacy {
+  .main-nav .nav-label { font: inherit; font-weight: 800; font-size: 0.86rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; padding: 8px 2px; margin: 0; border: 0; background: none; cursor: pointer; position: relative; white-space: nowrap; }
+  .site-header.is-scrolled .main-nav .nav-label { color: var(--navy); }
+  .main-nav .nav-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--raspberry-soft); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; }
+  .main-nav .has-sub:hover > .nav-label::after, .main-nav .has-sub:has(.sub a[aria-current="page"]) > .nav-label::after { transform: scaleX(1); }
+  @media (max-width: 1679px) and (min-width: 1400px) { .main-nav .nav-label { font-size: 0.78rem; letter-spacing: 0.05em; } }
+  @media (max-width: 1559px) and (min-width: 1400px) { .main-nav .nav-label { font-size: 0.72rem; letter-spacing: 0.03em; } }
+  @media (max-width: 1399px) {
+    .main-nav .nav-label { flex: 1; display: block; text-align: left; color: var(--navy); padding: 16px 0; font-size: 1rem; white-space: normal; }
+    .main-nav .nav-label::after { display: none; }
+  }
+}
