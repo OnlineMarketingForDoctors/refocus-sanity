@@ -4,7 +4,9 @@ import { getCategories } from '@/sanity/lib/data'
 import { categoryPath, PATH } from '@/sanity/lib/queries'
 import { abs } from '@/lib/site'
 
-export const revalidate = 60
+// Built on every request: as an ISR route, Vercel kept serving the copy from the last deploy (December 2026,
+// a page hidden in the Studio stayed listed), while pages and llms.txt refreshed. One small query per crawl.
+export const dynamic = 'force-dynamic'
 
 /**
  * sitemap.xml: every published page, hub, service and written blog post, plus the blog category
